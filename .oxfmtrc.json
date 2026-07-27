@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "semi": true,
+  "singleQuote": true,
+  // "printWidth": 100, // default is 100 for oxfmt, but 80 for prettier, so we can set it to 100 to avoid unnecessary line breaks
+  "trailingComma": "es5",
+  "bracketSameLine": false,
+
+  // prettier-plugin-tailwindcss is built-in to oxfmt, so we can use the "sortTailwindcss" option
+  "sortTailwindcss": {
+    "functions": ["cva"]
+  },
+
+  "overrides": [
+    {
+      "files": ["**/utils/**/*.ts"],
+      "options": {
+        "printWidth": 150
+      }
+    }
+  ],
+
+  // "sortPackageJson": true, // Enabled by default
+  "ignorePatterns": []
+}
