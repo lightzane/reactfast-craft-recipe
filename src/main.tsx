@@ -7,7 +7,10 @@ import { HashRouter, Route, Routes } from 'react-router';
 import About from '@/app/About';
 import Home from '@/app/Home';
 import App from '@/app/layouts/App';
+import { seedData } from '@/data/seed';
 import { ROUTE_NAMES } from '@/router/constants';
+
+seedData();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
