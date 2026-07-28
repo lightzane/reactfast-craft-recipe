@@ -4,12 +4,13 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { clearLocalData } from '@/data/seed';
+import { clearLocalData, seedData } from '@/data/seed';
 import { apiConfig } from '@/services/api-config';
 
 export default function Settings() {
   const [url, setUrl] = useState(apiConfig.getBaseUrl() ?? '');
   const [connected, setConnected] = useState(apiConfig.isConnected());
+  const [seeded, setSeeded] = useState(false);
 
   function handleConnect() {
     if (!url.trim()) return;
@@ -22,6 +23,12 @@ export default function Settings() {
     apiConfig.clearBaseUrl();
     setUrl('');
     setConnected(false);
+  }
+
+  function handleLoadSampleData() {
+    clearLocalData();
+    seedData();
+    setSeeded(true);
   }
 
   return (
@@ -61,6 +68,27 @@ export default function Settings() {
             </>
           )}
         </CardContent>
+      </Card>
+
+      <Card className="mt-4">
+        <CardHeader>
+          <CardTitle>Sample Data</CardTitle>
+          <CardDescription>
+            {connected
+              ? 'Not available while connected to a backend — this only affects local, in-memory data (not what the server returns).'
+              : 'The app starts empty. Load the built-in sample items and recipes to try things out, or reset back to a clean slate.'}
+          </CardDescription>
+        </CardHeader>
+        {!connected && (
+          <CardContent className="flex flex-col gap-3">
+            <div className="flex items-center gap-3">
+              <Button variant="outline" onClick={handleLoadSampleData} className="w-fit">
+                Load Sample Data
+              </Button>
+              {seeded && <span className="text-muted-foreground text-sm">Sample data loaded.</span>}
+            </div>
+          </CardContent>
+        )}
       </Card>
     </div>
   );

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -15,6 +16,7 @@ import { Progress } from '@/components/ui/progress';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { type Item } from '@/models/item';
 import { type Recipe } from '@/models/recipe';
+import { ROUTE_NAMES } from '@/router/constants';
 import { inventoryService } from '@/services/inventory-service';
 import { itemService } from '@/services/item-service';
 import { recipeService } from '@/services/recipe-service';
@@ -62,6 +64,22 @@ export default function Home() {
 
   if (loading) {
     return <div className="p-4">Loading...</div>;
+  }
+
+  if (items.length === 0) {
+    return (
+      <div className="p-4">
+        <h2 className="mb-4 text-xl font-semibold">Inventory</h2>
+        <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed p-8 text-center">
+          <p className="text-muted-foreground text-sm">
+            Your inventory is empty. Load sample data to get started.
+          </p>
+          <Button asChild variant="outline">
+            <Link to={ROUTE_NAMES.settings}>Go to Settings</Link>
+          </Button>
+        </div>
+      </div>
+    );
   }
 
   // An item is a "component" if some recipe consumes it as an ingredient;
