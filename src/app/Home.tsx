@@ -10,6 +10,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Progress } from '@/components/ui/progress';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { type Item } from '@/models/item';
 import { type Recipe } from '@/models/recipe';
 import { inventoryService } from '@/services/inventory-service';
@@ -22,14 +25,17 @@ export default function Home() {
   const [items, setItems] = useState<Item[]>([]);
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
+  const [maxCapacity, setMaxCapacity] = useState(0);
   const [loading, setLoading] = useState(true);
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
 
   async function loadData() {
     setLoading(true);
-    const [allItems, allRecipes] = await Promise.all([
+    const [allItems, allRecipes, capacity] = await Promise.all([
       itemService.getAll(),
       recipeService.getAll(),
+      inventoryService.getMaxCapacity(),
     ]);
     const quantityEntries = await Promise.all(
       allItems.map(async (item) => [item.id, await inventoryService.getQuantity(item.id)] as const)
@@ -38,6 +44,7 @@ export default function Home() {
     setItems(allItems);
     setRecipes(allRecipes);
     setQuantities(Object.fromEntries(quantityEntries));
+    setMaxCapacity(capacity);
     setLoading(false);
   }
 
@@ -57,31 +64,55 @@ export default function Home() {
     return <div className="p-4">Loading...</div>;
   }
 
-  // An item is an "intermediate" if some recipe consumes it as an ingredient;
-  // otherwise it's either a raw crop (growable) or a final dish.
+  // An item is a "component" if some recipe consumes it as an ingredient;
+  // otherwise it's either a raw material (growable) or a finished good.
   const ingredientItemIds = new Set(recipes.flatMap((r) => r.ingredients.map((i) => i.itemId)));
 
+  const filteredItems = items.filter((item) =>
+    item.name.toLowerCase().includes(search.trim().toLowerCase())
+  );
+
   const sections: Section[] = [
-    { title: 'Raw Crops', items: items.filter((item) => item.growAmount !== undefined) },
     {
-      title: 'Cooking Intermediates',
-      items: items.filter(
+      title: 'Raw Materials',
+      items: filteredItems.filter((item) => item.growAmount !== undefined),
+    },
+    {
+      title: 'Components',
+      items: filteredItems.filter(
         (item) => item.growAmount === undefined && ingredientItemIds.has(item.id)
       ),
     },
     {
-      title: 'Final Dishes',
-      items: items.filter(
+      title: 'Finished Goods',
+      items: filteredItems.filter(
         (item) => item.growAmount === undefined && !ingredientItemIds.has(item.id)
       ),
     },
   ].filter((section) => section.items.length > 0);
 
   const selectedItem = items.find((item) => item.id === selectedItemId) ?? null;
+  const totalQuantity = Object.values(quantities).reduce((sum, q) => sum + q, 0);
+  const capacityPercent = maxCapacity > 0 ? (totalQuantity / maxCapacity) * 100 : 0;
 
   return (
     <div className="p-4">
       <h2 className="mb-4 text-xl font-semibold">Inventory</h2>
+      <div className="mb-4 flex items-center gap-3">
+        <Progress value={capacityPercent} className="flex-1" />
+        <span className="text-muted-foreground shrink-0 text-sm">
+          {totalQuantity} / {maxCapacity}
+        </span>
+      </div>
+      <Input
+        placeholder="Search items..."
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        className="mb-4 w-full"
+      />
+      {sections.length === 0 && (
+        <p className="text-muted-foreground text-sm">No items match “{search}”.</p>
+      )}
       <div className="flex flex-col gap-6">
         {sections.map((section) => (
           <div key={section.title}>
@@ -92,23 +123,27 @@ export default function Home() {
               {section.items.map((item) => {
                 const quantity = quantities[item.id] ?? 0;
                 return (
-                  <button
-                    key={item.id}
-                    onClick={() => setSelectedItemId(item.id)}
-                    aria-label={item.name}
-                    className={`bg-card hover:border-primary relative flex aspect-square items-center justify-center rounded-lg border p-2 transition-colors ${
-                      quantity === 0 ? 'opacity-40 grayscale' : ''
-                    }`}
-                  >
-                    <img
-                      src={item.imageUrl}
-                      alt={item.name}
-                      className="h-full w-full object-contain"
-                    />
-                    <Badge variant="default" className="absolute right-1 bottom-1">
-                      {quantity}
-                    </Badge>
-                  </button>
+                  <Tooltip key={item.id}>
+                    <TooltipTrigger asChild>
+                      <button
+                        onClick={() => setSelectedItemId(item.id)}
+                        aria-label={item.name}
+                        className={`bg-card hover:border-primary relative flex aspect-square items-center justify-center rounded-lg border p-2 transition-colors ${
+                          quantity === 0 ? 'opacity-40 grayscale' : ''
+                        }`}
+                      >
+                        <img
+                          src={item.imageUrl}
+                          alt={item.name}
+                          className="h-full w-full object-contain"
+                        />
+                        <Badge variant="default" className="absolute right-1 bottom-1">
+                          {quantity}
+                        </Badge>
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent>{item.name}</TooltipContent>
+                  </Tooltip>
                 );
               })}
             </div>

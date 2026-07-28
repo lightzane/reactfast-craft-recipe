@@ -1,4 +1,4 @@
-import { type Inventory } from '@/models/inventory';
+import { Inventory, InventoryEntry } from '@/models/inventory';
 
 /**
  * RecipeIngredient = one row: "this item, this many required."
@@ -56,21 +56,64 @@ export class Recipe {
   }
 
   /**
+   * Checks if there's room for this recipe's output, accounting for the
+   * capacity its own ingredients would free up when consumed. Compares
+   * against the NET total (after removal, before adding) — not the current
+   * total — otherwise a craft that nets out fine could be rejected.
+   */
+  hasRoomToCraft(inventory: Inventory): boolean {
+    const ingredientTotal = this.ingredients.reduce((sum, i) => sum + i.quantityRequired, 0);
+    const netTotal = inventory.getTotalQuantity() - ingredientTotal + this.outputQuantity;
+    return netTotal <= inventory.maxCapacity;
+  }
+
+  /**
    * Attempts to craft this recipe: consumes ingredients, adds the output.
    * Returns true if crafting succeeded, false if ingredients were missing
    * or the inventory didn't have room for the output.
    */
   craft(inventory: Inventory): boolean {
-    if (!this.canCraft(inventory)) {
+    if (!this.canCraft(inventory) || !this.hasRoomToCraft(inventory)) {
       return false;
     }
 
-    // Remove all required ingredients first
     for (const ingredient of this.ingredients) {
       inventory.removeQuantity(ingredient.itemId, ingredient.quantityRequired);
     }
 
-    // Add the crafted output
     return inventory.addQuantity(this.outputItemId, this.outputQuantity);
+  }
+
+  /**
+   * How many times this recipe could be crafted in a row right now, respecting
+   * both ingredients and capacity. Simulates by repeatedly calling craft()
+   * against a disposable clone of the inventory, so it can never drift from
+   * craft()'s own rules.
+   */
+  maxCraftable(inventory: Inventory): number {
+    const scratch = new Inventory(
+      inventory.entries.map((entry) => new InventoryEntry({ ...entry })),
+      inventory.maxCapacity
+    );
+
+    let count = 0;
+    while (this.craft(scratch)) {
+      count++;
+    }
+    return count;
+  }
+
+  /**
+   * Everything the UI needs to decide whether/how much this recipe can be
+   * crafted, bundled into one call. canCraft() and maxCraftable() are cheap
+   * to call separately in-process, but the service layer that wraps this
+   * stands in for a network boundary once connected to a backend — so this
+   * is the one round-trip the UI actually needs, instead of two.
+   */
+  getCraftability(inventory: Inventory): { hasIngredients: boolean; maxCraftable: number } {
+    return {
+      hasIngredients: this.canCraft(inventory),
+      maxCraftable: this.maxCraftable(inventory),
+    };
   }
 }

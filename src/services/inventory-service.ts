@@ -25,4 +25,11 @@ export const inventoryService = {
     }
     return inventory.grow(itemId, amount);
   },
+
+  async getMaxCapacity(): Promise<number> {
+    if (apiConfig.isConnected()) {
+      return http.get<number>('/inventory/capacity');
+    }
+    return inventory.maxCapacity;
+  },
 };

@@ -1,3 +1,4 @@
+import { inventory } from '@/models/inventory';
 import { Recipe, RecipeIngredient } from '@/models/recipe';
 import { recipeList } from '@/models/recipe-list';
 import { apiConfig } from '@/services/api-config';
@@ -44,5 +45,30 @@ export const recipeService = {
       return true;
     }
     return recipeList.delete(id);
+  },
+
+  /** Crafts a recipe: consumes its ingredients from the inventory, adds its output. */
+  async craft(id: string): Promise<boolean> {
+    if (apiConfig.isConnected()) {
+      await http.post<void>(`/recipes/${id}/craft`, {});
+      return true;
+    }
+    const recipe = recipeList.getById(id);
+    return recipe ? recipe.craft(inventory) : false;
+  },
+
+  /**
+   * Whether/how much this recipe can be crafted right now, in one round-trip
+   * (mirrors Recipe.getCraftability — see its comment for why this is bundled
+   * instead of separate canCraft/maxCraftable calls).
+   */
+  async getCraftability(id: string): Promise<{ hasIngredients: boolean; maxCraftable: number }> {
+    if (apiConfig.isConnected()) {
+      return http.get<{ hasIngredients: boolean; maxCraftable: number }>(
+        `/recipes/${id}/craftability`
+      );
+    }
+    const recipe = recipeList.getById(id);
+    return recipe ? recipe.getCraftability(inventory) : { hasIngredients: false, maxCraftable: 0 };
   },
 };

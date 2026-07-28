@@ -1,4 +1,4 @@
-import { LucideHome, LucideInfo, LucideSettings } from 'lucide-react';
+import { LucideChefHat, LucideHome, LucideInfo, LucideSettings } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router';
 
 import {
@@ -17,6 +17,7 @@ import { ROUTE_NAMES } from '@/router/constants';
 
 const navItems = [
   { title: 'Home', url: ROUTE_NAMES.home, icon: LucideHome },
+  { title: 'Recipes', url: ROUTE_NAMES.recipes, icon: LucideChefHat },
   { title: 'About', url: ROUTE_NAMES.about, icon: LucideInfo },
   { title: 'Settings', url: ROUTE_NAMES.settings, icon: LucideSettings },
 ];
