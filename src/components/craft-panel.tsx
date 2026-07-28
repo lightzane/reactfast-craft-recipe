@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { DialogFooter } from '@/components/ui/dialog';
 import { getCraftBlockReason, type Craftability } from '@/lib/craftability';
+import { cn } from '@/lib/utils';
 import { type Item } from '@/models/item';
 import { type Recipe } from '@/models/recipe';
 
@@ -44,16 +45,20 @@ export function CraftPanel({
           return (
             <li
               key={ingredient.itemId}
-              className={`flex items-center gap-2 rounded-md px-2 py-1.5 ${
+              className={cn(
+                'flex items-center gap-2 rounded-md px-2 py-1.5',
                 enough ? 'bg-muted/50' : 'bg-destructive/10'
-              }`}
+              )}
             >
               {item && (
                 <img src={item.imageUrl} alt="" className="h-6 w-6 shrink-0 object-contain" />
               )}
               <span className="flex-1 truncate">{item?.name ?? 'Unknown item'}</span>
               <span
-                className={`shrink-0 font-medium ${enough ? 'text-muted-foreground' : 'text-destructive'}`}
+                className={cn(
+                  'shrink-0 font-medium',
+                  enough ? 'text-muted-foreground' : 'text-destructive'
+                )}
               >
                 {have} / {ingredient.quantityRequired}
               </span>

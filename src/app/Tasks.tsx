@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { EmptyState } from '@/components/empty-state';
 import { ErrorDialog } from '@/components/error-dialog';
@@ -14,12 +14,19 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
 import { type Item } from '@/models/item';
 import { type Task } from '@/models/task';
 import { ROUTE_NAMES } from '@/router/constants';
 import { inventoryService } from '@/services/inventory-service';
 import { itemService } from '@/services/item-service';
 import { taskService } from '@/services/task-service';
+
+// Per-item stagger delay, and how long each item's own enter/exit animation
+// takes (matches the `duration-200` class used below) — used to time the
+// actual list swap so it lands exactly when the last staggered item finishes.
+const STAGGER_MS = 60;
+const TRANSITION_MS = 200;
 
 export default function Tasks() {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -29,14 +36,52 @@ export default function Tasks() {
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [turningIn, setTurningIn] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  // 'exiting': still showing the old 5 tasks, playing their exit animation.
+  // 'entering': just swapped to the new 5 tasks, playing their enter animation.
+  const [transitionPhase, setTransitionPhase] = useState<'idle' | 'exiting' | 'entering'>('idle');
+  const pendingTimeouts = useRef<number[]>([]);
+
+  useEffect(() => {
+    return () => {
+      pendingTimeouts.current.forEach((id) => window.clearTimeout(id));
+    };
+  }, []);
+
+  function playSwapAnimation(oldTasks: Task[], newTasks: Task[]) {
+    pendingTimeouts.current.forEach((id) => window.clearTimeout(id));
+    pendingTimeouts.current = [];
+
+    setTransitionPhase('exiting');
+    const exitDuration = (oldTasks.length - 1) * STAGGER_MS + TRANSITION_MS;
+    const exitTimeout = window.setTimeout(() => {
+      setTasks(newTasks);
+      setTransitionPhase('entering');
+      const enterDuration = (newTasks.length - 1) * STAGGER_MS + TRANSITION_MS;
+      const enterTimeout = window.setTimeout(() => setTransitionPhase('idle'), enterDuration);
+      pendingTimeouts.current.push(enterTimeout);
+    }, exitDuration);
+    pendingTimeouts.current.push(exitTimeout);
+  }
 
   async function refreshBoard() {
     const [allTasks, entries] = await Promise.all([
       taskService.getAll(),
       inventoryService.getAll(),
     ]);
-    setTasks(allTasks);
     setQuantities(Object.fromEntries(entries.map((entry) => [entry.itemId, entry.quantity])));
+
+    // The board fully regenerates once all 5 tasks are done — detect that
+    // (no id in common with what's currently shown) and play the stagger
+    // transition; otherwise it's just one task getting marked completed,
+    // which the existing checkmark/dim treatment already handles smoothly.
+    const isFullSwap =
+      tasks.length > 0 && allTasks.every((task) => !tasks.some((t) => t.id === task.id));
+
+    if (isFullSwap) {
+      playSwapAnimation(tasks, allTasks);
+    } else {
+      setTasks(allTasks);
+    }
   }
 
   async function loadData() {
@@ -108,7 +153,7 @@ export default function Tasks() {
     <div className="p-4">
       <h2 className="mb-4 text-xl font-semibold">Tasks</h2>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-4">
-        {tasks.map((task) => {
+        {tasks.map((task, index) => {
           const item = getItem(task.itemId);
           if (!item) return null;
 
@@ -120,12 +165,23 @@ export default function Tasks() {
                 <button
                   onClick={() => setSelectedTaskId(task.id)}
                   aria-label={item.name}
-                  className="bg-card hover:border-primary relative flex aspect-square items-center justify-center rounded-lg border p-2 transition-colors"
+                  style={
+                    transitionPhase !== 'idle'
+                      ? { animationDelay: `${index * STAGGER_MS}ms` }
+                      : undefined
+                  }
+                  className={cn(
+                    'bg-card hover:border-primary relative flex aspect-square items-center justify-center rounded-lg border p-2 transition-colors',
+                    transitionPhase === 'exiting' &&
+                      'animate-out fade-out zoom-out-95 fill-mode-forwards duration-200',
+                    transitionPhase === 'entering' &&
+                      'animate-in fade-in zoom-in-95 fill-mode-forwards duration-200'
+                  )}
                 >
                   <img
                     src={item.imageUrl}
                     alt={item.name}
-                    className={`h-full w-full object-contain ${task.completed ? 'opacity-40' : ''}`}
+                    className={cn('h-full w-full object-contain', task.completed && 'opacity-40')}
                   />
                   {task.completed ? (
                     <span className="ring-background absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full bg-green-600 ring-2 dark:bg-green-500">

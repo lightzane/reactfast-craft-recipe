@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { type Craftability } from '@/lib/craftability';
+import { cn } from '@/lib/utils';
 import { type Item } from '@/models/item';
 import { type Recipe } from '@/models/recipe';
 import { ROUTE_NAMES } from '@/router/constants';
@@ -201,9 +202,10 @@ export default function Home() {
                       <button
                         onClick={() => setSelectedItemId(item.id)}
                         aria-label={item.name}
-                        className={`bg-card hover:border-primary relative flex aspect-square items-center justify-center rounded-lg border p-2 transition-colors ${
-                          quantity === 0 ? 'opacity-40 grayscale' : ''
-                        }`}
+                        className={cn(
+                          'bg-card hover:border-primary relative flex aspect-square items-center justify-center rounded-lg border p-2 transition-colors',
+                          quantity === 0 && 'opacity-40 grayscale'
+                        )}
                       >
                         <img
                           src={item.imageUrl}
