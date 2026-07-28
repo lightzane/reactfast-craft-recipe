@@ -1,6 +1,6 @@
 import { type Inventory } from '@/models/inventory';
-import { type Recipe } from '@/models/recipe';
-import { recipeList } from '@/models/recipe-list';
+import { type Item } from '@/models/item';
+import { itemList } from '@/models/item-list';
 import { Task } from '@/models/task';
 
 const TASK_COUNT = 5;
@@ -19,9 +19,9 @@ export class TaskBoard {
   }
 
   /**
-   * Turns in a task by id: consumes its required quantity of the recipe's
-   * output from the inventory and marks it completed. Throws if the
-   * task/recipe can't be found or the inventory doesn't hold enough.
+   * Turns in a task by id: consumes its required quantity from the
+   * inventory and marks it completed. Throws if the task can't be found
+   * or the inventory doesn't hold enough.
    */
   turnInTask(taskId: string, inventory: Inventory): void {
     const task = this.tasks.find((t) => t.id === taskId);
@@ -29,12 +29,7 @@ export class TaskBoard {
       throw new Error('Task not found.');
     }
 
-    const recipe = recipeList.getById(task.recipeId);
-    if (!recipe) {
-      throw new Error('Recipe not found for this task.');
-    }
-
-    task.turnIn(inventory, recipe);
+    task.turnIn(inventory);
     this.checkAndRefresh();
   }
 
@@ -43,15 +38,19 @@ export class TaskBoard {
     return this.tasks.length > 0 && this.tasks.every((t) => t.completed);
   }
 
-  /** Picks TASK_COUNT random recipes from the RecipeList and replaces the board with new tasks. */
+  /**
+   * Picks TASK_COUNT random items from the ItemList and replaces the board
+   * with new tasks — pulls from every item (raw materials AND crafted
+   * goods alike), since a Task just needs an item to be obtainable somehow.
+   */
   generateNewTasks(): void {
-    const allRecipes = recipeList.getAll();
-    const randomRecipes = pickRandom(allRecipes, TASK_COUNT);
+    const allItems = itemList.getAll();
+    const randomItems = pickRandom(allItems, TASK_COUNT);
 
-    this.tasks = randomRecipes.map(
-      (recipe) =>
+    this.tasks = randomItems.map(
+      (item) =>
         new Task({
-          recipeId: recipe.id,
+          itemId: item.id,
           quantityRequired: randomInt(MIN_TASK_QUANTITY, MAX_TASK_QUANTITY),
         })
     );
@@ -71,7 +70,7 @@ export class TaskBoard {
 }
 
 /** Picks `count` random items from an array, without repeating the same item twice. */
-function pickRandom(items: Recipe[], count: number): Recipe[] {
+function pickRandom(items: Item[], count: number): Item[] {
   const shuffled = [...items].sort(() => Math.random() - 0.5);
   return shuffled.slice(0, count);
 }
@@ -83,6 +82,6 @@ function randomInt(min: number, max: number): number {
 
 /**
  * The ONE shared TaskBoard instance for the whole app (singleton).
- * Starts empty — we call generateNewTasks() once recipes are seeded.
+ * Starts empty — we call generateNewTasks() once items are seeded.
  */
 export const taskBoard = new TaskBoard([]);

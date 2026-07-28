@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import { AddRecipeDialog } from '@/components/add-recipe-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorDialog } from '@/components/error-dialog';
 import { Badge } from '@/components/ui/badge';
@@ -125,6 +126,11 @@ export default function Recipes() {
           actionLabel="Go to Settings"
           actionTo={`/${ROUTE_NAMES.settings}`}
         />
+        {items.length > 0 && (
+          <div className="mt-3 flex justify-center">
+            <AddRecipeDialog items={items} onCreated={loadData} />
+          </div>
+        )}
         <ErrorDialog message={errorMessage} onClose={() => setErrorMessage(null)} />
       </div>
     );
@@ -143,12 +149,15 @@ export default function Recipes() {
   return (
     <div className="p-4">
       <h2 className="mb-4 text-xl font-semibold">Recipes</h2>
-      <Input
-        placeholder="Search recipes..."
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        className="mb-4 w-full"
-      />
+      <div className="mb-4 flex flex-col gap-2 sm:flex-row">
+        <Input
+          placeholder="Search recipes..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="flex-1"
+        />
+        <AddRecipeDialog items={items} onCreated={loadData} />
+      </div>
       {filteredRecipes.length === 0 ? (
         <p className="text-muted-foreground text-sm">No recipes match “{search}”.</p>
       ) : (

@@ -14,16 +14,16 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { type Recipe } from '@/models/recipe';
+import { type Item } from '@/models/item';
 import { type Task } from '@/models/task';
 import { ROUTE_NAMES } from '@/router/constants';
 import { inventoryService } from '@/services/inventory-service';
-import { recipeService } from '@/services/recipe-service';
+import { itemService } from '@/services/item-service';
 import { taskService } from '@/services/task-service';
 
 export default function Tasks() {
   const [tasks, setTasks] = useState<Task[]>([]);
-  const [recipes, setRecipes] = useState<Recipe[]>([]);
+  const [items, setItems] = useState<Item[]>([]);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
@@ -42,14 +42,14 @@ export default function Tasks() {
   async function loadData() {
     setLoading(true);
     try {
-      const [allTasks, allRecipes, entries] = await Promise.all([
+      const [allTasks, allItems, entries] = await Promise.all([
         taskService.getAll(),
-        recipeService.getAll(),
+        itemService.getAll(),
         inventoryService.getAll(),
       ]);
 
       setTasks(allTasks);
-      setRecipes(allRecipes);
+      setItems(allItems);
       setQuantities(Object.fromEntries(entries.map((entry) => [entry.itemId, entry.quantity])));
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : 'Failed to load tasks.');
@@ -62,8 +62,8 @@ export default function Tasks() {
     loadData();
   }, []);
 
-  function getRecipe(recipeId: string): Recipe | undefined {
-    return recipes.find((recipe) => recipe.id === recipeId);
+  function getItem(itemId: string): Item | undefined {
+    return items.find((item) => item.id === itemId);
   }
 
   async function handleTurnIn(task: Task) {
@@ -98,8 +98,8 @@ export default function Tasks() {
   }
 
   const selectedTask = tasks.find((task) => task.id === selectedTaskId) ?? null;
-  const selectedRecipe = selectedTask ? getRecipe(selectedTask.recipeId) : undefined;
-  const selectedHave = selectedRecipe ? (quantities[selectedRecipe.outputItemId] ?? 0) : 0;
+  const selectedItem = selectedTask ? getItem(selectedTask.itemId) : undefined;
+  const selectedHave = selectedItem ? (quantities[selectedItem.id] ?? 0) : 0;
   const selectedCanTurnIn =
     !!selectedTask && !selectedTask.completed && selectedHave >= selectedTask.quantityRequired;
 
@@ -108,22 +108,22 @@ export default function Tasks() {
       <h2 className="mb-4 text-xl font-semibold">Tasks</h2>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-4">
         {tasks.map((task) => {
-          const recipe = getRecipe(task.recipeId);
-          if (!recipe) return null;
+          const item = getItem(task.itemId);
+          if (!item) return null;
 
-          const have = quantities[recipe.outputItemId] ?? 0;
+          const have = quantities[item.id] ?? 0;
 
           return (
             <Tooltip key={task.id}>
               <TooltipTrigger asChild>
                 <button
                   onClick={() => setSelectedTaskId(task.id)}
-                  aria-label={recipe.name}
+                  aria-label={item.name}
                   className="bg-card hover:border-primary relative flex aspect-square items-center justify-center rounded-lg border p-2 transition-colors"
                 >
                   <img
-                    src={recipe.imageUrl}
-                    alt={recipe.name}
+                    src={item.imageUrl}
+                    alt={item.name}
                     className={`h-full w-full object-contain ${task.completed ? 'opacity-40' : ''}`}
                   />
                   {task.completed ? (
@@ -137,7 +137,7 @@ export default function Tasks() {
                   )}
                 </button>
               </TooltipTrigger>
-              <TooltipContent>{recipe.name}</TooltipContent>
+              <TooltipContent>{item.name}</TooltipContent>
             </Tooltip>
           );
         })}
@@ -148,17 +148,17 @@ export default function Tasks() {
         onOpenChange={(open) => !open && setSelectedTaskId(null)}
       >
         <DialogContent>
-          {selectedTask && selectedRecipe && (
+          {selectedTask && selectedItem && (
             <>
               <DialogHeader>
-                <DialogTitle>{selectedRecipe.name}</DialogTitle>
+                <DialogTitle>{selectedItem.name}</DialogTitle>
                 <DialogDescription>
                   Turn in {selectedTask.quantityRequired} to complete this task.
                 </DialogDescription>
               </DialogHeader>
               <img
-                src={selectedRecipe.imageUrl}
-                alt={selectedRecipe.name}
+                src={selectedItem.imageUrl}
+                alt={selectedItem.name}
                 className="mx-auto h-32 w-32 object-contain"
               />
               <DialogFooter className="items-center sm:justify-between">
