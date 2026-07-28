@@ -1,3 +1,4 @@
+import { inventory } from '@/models/inventory';
 import { Task } from '@/models/task';
 import { taskBoard } from '@/models/task-board';
 import { apiConfig } from '@/services/api-config';
@@ -11,12 +12,12 @@ export const taskService = {
     return taskBoard.tasks;
   },
 
-  async completeTask(taskId: string): Promise<void> {
+  /** Turns in a task: consumes its required quantity from the inventory and marks it completed. */
+  async turnIn(taskId: string): Promise<boolean> {
     if (apiConfig.isConnected()) {
-      await http.post<void>(`/tasks/${taskId}/complete`, {});
-      return;
+      await http.post<void>(`/tasks/${taskId}/turn-in`, {});
+      return true;
     }
-    taskBoard.completeTask(taskId);
-    taskBoard.checkAndRefresh();
+    return taskBoard.turnInTask(taskId, inventory);
   },
 };

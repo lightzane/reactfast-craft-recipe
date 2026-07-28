@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
 
+import { EmptyState } from '@/components/empty-state';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -108,14 +108,11 @@ export default function Recipes() {
     return (
       <div className="p-4">
         <h2 className="mb-4 text-xl font-semibold">Recipes</h2>
-        <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed p-8 text-center">
-          <p className="text-muted-foreground text-sm">
-            No recipes yet. Load sample data to get started.
-          </p>
-          <Button asChild variant="outline">
-            <Link to={ROUTE_NAMES.settings}>Go to Settings</Link>
-          </Button>
-        </div>
+        <EmptyState
+          message="No recipes yet. Load sample data to get started."
+          actionLabel="Go to Settings"
+          actionTo={`/${ROUTE_NAMES.settings}`}
+        />
       </div>
     );
   }

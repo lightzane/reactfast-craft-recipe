@@ -1,7 +1,7 @@
 /**
  * Field names should be in camelCase
  */
-const routeNames = ['home', 'recipes', 'about', 'settings'] as const; // asserts a READONLY tuple
+const routeNames = ['home', 'recipes', 'tasks', 'about', 'settings'] as const; // asserts a READONLY tuple
 
 // typeof routeNames[number] === (typeof routeNames)[number]
 type RouteName = (typeof routeNames)[number]; // creates a union type in this case 'events' | 'development'
