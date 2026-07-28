@@ -1,20 +1,20 @@
 import { useEffect, useState } from 'react';
 
 import { AddRecipeDialog } from '@/components/add-recipe-dialog';
+import { CraftPanel } from '@/components/craft-panel';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorDialog } from '@/components/error-dialog';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { getCraftBlockReason, type Craftability } from '@/lib/craftability';
 import { type Item } from '@/models/item';
 import { type Recipe } from '@/models/recipe';
 import { ROUTE_NAMES } from '@/router/constants';
@@ -29,9 +29,7 @@ export default function Recipes() {
   // Whether/how much each recipe can be crafted right now — comes from
   // recipeService.getCraftability(), which mirrors Recipe.getCraftability()
   // so this logic is never re-derived here.
-  const [craftability, setCraftability] = useState<
-    Record<string, { hasIngredients: boolean; maxCraftable: number }>
-  >({});
+  const [craftability, setCraftability] = useState<Record<string, Craftability>>({});
   const [loading, setLoading] = useState(true);
   const [selectedRecipeId, setSelectedRecipeId] = useState<string | null>(null);
   const [crafting, setCrafting] = useState(false);
@@ -73,18 +71,6 @@ export default function Recipes() {
   useEffect(() => {
     loadData();
   }, []);
-
-  function getItem(itemId: string): Item | undefined {
-    return items.find((item) => item.id === itemId);
-  }
-
-  /** Why a recipe can't be crafted right now, or null if it can. */
-  function getCraftBlockReason(recipeId: string): string | null {
-    const info = craftability[recipeId];
-    if (!info || !info.hasIngredients) return 'Missing ingredients.';
-    if (info.maxCraftable === 0) return 'Inventory is full — free up space first.';
-    return null;
-  }
 
   async function handleCraftOnce(recipe: Recipe) {
     setCrafting(true);
@@ -141,10 +127,6 @@ export default function Recipes() {
   );
 
   const selectedRecipe = recipes.find((recipe) => recipe.id === selectedRecipeId) ?? null;
-  const selectedMaxCraftable = selectedRecipe
-    ? (craftability[selectedRecipe.id]?.maxCraftable ?? 0)
-    : 0;
-  const selectedBlockReason = selectedRecipe ? getCraftBlockReason(selectedRecipe.id) : null;
 
   return (
     <div className="p-4">
@@ -163,7 +145,7 @@ export default function Recipes() {
       ) : (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-2">
           {filteredRecipes.map((recipe) => {
-            const blocked = getCraftBlockReason(recipe.id) !== null;
+            const blocked = getCraftBlockReason(craftability[recipe.id]) !== null;
             const owned = quantities[recipe.outputItemId] ?? 0;
             return (
               <Tooltip key={recipe.id}>
@@ -210,58 +192,15 @@ export default function Recipes() {
                 alt={selectedRecipe.name}
                 className="mx-auto h-32 w-32 object-contain"
               />
-              <ul className="flex flex-col gap-1 text-sm">
-                {selectedRecipe.ingredients.map((ingredient) => {
-                  const item = getItem(ingredient.itemId);
-                  const have = quantities[ingredient.itemId] ?? 0;
-                  const enough = have >= ingredient.quantityRequired;
-                  return (
-                    <li
-                      key={ingredient.itemId}
-                      className={`flex items-center gap-2 rounded-md px-2 py-1.5 ${
-                        enough ? 'bg-muted/50' : 'bg-destructive/10'
-                      }`}
-                    >
-                      {item && (
-                        <img
-                          src={item.imageUrl}
-                          alt=""
-                          className="h-6 w-6 shrink-0 object-contain"
-                        />
-                      )}
-                      <span className="flex-1 truncate">{item?.name ?? 'Unknown item'}</span>
-                      <span
-                        className={`shrink-0 font-medium ${enough ? 'text-muted-foreground' : 'text-destructive'}`}
-                      >
-                        {have} / {ingredient.quantityRequired}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-              {selectedBlockReason && (
-                <p className="text-destructive text-sm">{selectedBlockReason}</p>
-              )}
-              <DialogFooter className="items-center sm:justify-between">
-                <span className="text-muted-foreground text-sm">
-                  You have {quantities[selectedRecipe.outputItemId] ?? 0}
-                </span>
-                <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    disabled={selectedBlockReason !== null || crafting}
-                    onClick={() => handleCraftMax(selectedRecipe)}
-                  >
-                    Craft Max (×{selectedMaxCraftable})
-                  </Button>
-                  <Button
-                    disabled={selectedBlockReason !== null || crafting}
-                    onClick={() => handleCraftOnce(selectedRecipe)}
-                  >
-                    Craft
-                  </Button>
-                </div>
-              </DialogFooter>
+              <CraftPanel
+                recipe={selectedRecipe}
+                items={items}
+                quantities={quantities}
+                craftability={craftability[selectedRecipe.id]}
+                crafting={crafting}
+                onCraftOnce={() => handleCraftOnce(selectedRecipe)}
+                onCraftMax={() => handleCraftMax(selectedRecipe)}
+              />
             </>
           )}
         </DialogContent>

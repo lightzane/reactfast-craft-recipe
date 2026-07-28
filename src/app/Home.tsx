@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import { CraftPanel } from '@/components/craft-panel';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorDialog } from '@/components/error-dialog';
 import { Badge } from '@/components/ui/badge';
@@ -15,6 +16,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { type Craftability } from '@/lib/craftability';
 import { type Item } from '@/models/item';
 import { type Recipe } from '@/models/recipe';
 import { ROUTE_NAMES } from '@/router/constants';
@@ -33,6 +35,20 @@ export default function Home() {
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [craftability, setCraftability] = useState<Craftability | undefined>(undefined);
+  const [crafting, setCrafting] = useState(false);
+
+  const selectedItem = items.find((item) => item.id === selectedItemId) ?? null;
+  // A non-raw item is craftable if some recipe produces it — Home shows the
+  // same CraftPanel Recipes.tsx uses, so crafting works without leaving here.
+  const selectedRecipe = selectedItem
+    ? recipes.find((recipe) => recipe.outputItemId === selectedItem.id)
+    : undefined;
+
+  async function refreshQuantities() {
+    const entries = await inventoryService.getAll();
+    setQuantities(Object.fromEntries(entries.map((entry) => [entry.itemId, entry.quantity])));
+  }
 
   async function loadData() {
     setLoading(true);
@@ -42,16 +58,11 @@ export default function Home() {
         recipeService.getAll(),
         inventoryService.getMaxCapacity(),
       ]);
-      const quantityEntries = await Promise.all(
-        allItems.map(
-          async (item) => [item.id, await inventoryService.getQuantity(item.id)] as const
-        )
-      );
 
       setItems(allItems);
       setRecipes(allRecipes);
-      setQuantities(Object.fromEntries(quantityEntries));
       setMaxCapacity(capacity);
+      await refreshQuantities();
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : 'Failed to load inventory.');
     } finally {
@@ -63,14 +74,50 @@ export default function Home() {
     loadData();
   }, []);
 
+  useEffect(() => {
+    if (!selectedRecipe) {
+      setCraftability(undefined);
+      return;
+    }
+    recipeService.getCraftability(selectedRecipe.id).then(setCraftability);
+  }, [selectedRecipe]);
+
   async function handleGrow(itemId: string, growAmount: number) {
     try {
       await inventoryService.grow(itemId, growAmount);
-      const quantity = await inventoryService.getQuantity(itemId);
-      setQuantities((prev) => ({ ...prev, [itemId]: quantity }));
+      await refreshQuantities();
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : 'Failed to grow item.');
     }
+  }
+
+  async function handleCraftOnce() {
+    if (!selectedRecipe) return;
+    setCrafting(true);
+    try {
+      await recipeService.craft(selectedRecipe.id);
+      await refreshQuantities();
+      setCraftability(await recipeService.getCraftability(selectedRecipe.id));
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'Failed to craft.');
+    }
+    setCrafting(false);
+  }
+
+  async function handleCraftMax() {
+    if (!selectedRecipe) return;
+    setCrafting(true);
+    const times = craftability?.maxCraftable ?? 0;
+    try {
+      for (let i = 0; i < times; i++) {
+        await recipeService.craft(selectedRecipe.id);
+      }
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'Failed to craft.');
+    }
+    await refreshQuantities();
+    setCraftability(await recipeService.getCraftability(selectedRecipe.id));
+    setCrafting(false);
   }
 
   if (loading) {
@@ -118,7 +165,6 @@ export default function Home() {
     },
   ].filter((section) => section.items.length > 0);
 
-  const selectedItem = items.find((item) => item.id === selectedItemId) ?? null;
   const totalQuantity = Object.values(quantities).reduce((sum, q) => sum + q, 0);
   const capacityPercent = maxCapacity > 0 ? (totalQuantity / maxCapacity) * 100 : 0;
 
@@ -187,7 +233,11 @@ export default function Home() {
             <>
               <DialogHeader>
                 <DialogTitle>{selectedItem.name}</DialogTitle>
-                <DialogDescription>You have {quantities[selectedItem.id] ?? 0}.</DialogDescription>
+                <DialogDescription>
+                  {selectedRecipe
+                    ? `Produces ${selectedRecipe.outputQuantity} per craft`
+                    : `You have ${quantities[selectedItem.id] ?? 0}.`}
+                </DialogDescription>
               </DialogHeader>
               <img
                 src={selectedItem.imageUrl}
@@ -200,6 +250,17 @@ export default function Home() {
                     Grow (+{selectedItem.growAmount})
                   </Button>
                 </DialogFooter>
+              )}
+              {selectedItem.growAmount == null && selectedRecipe && (
+                <CraftPanel
+                  recipe={selectedRecipe}
+                  items={items}
+                  quantities={quantities}
+                  craftability={craftability}
+                  crafting={crafting}
+                  onCraftOnce={handleCraftOnce}
+                  onCraftMax={handleCraftMax}
+                />
               )}
             </>
           )}
