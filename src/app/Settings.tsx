@@ -1,18 +1,20 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { clearLocalData, seedData } from '@/data/seed';
+import { ROUTE_NAMES } from '@/router/constants';
 import { apiConfig } from '@/services/api-config';
 
 const DEFAULT_URL = 'http://localhost:8000';
 
 export default function Settings() {
+  const navigate = useNavigate();
   const [url, setUrl] = useState(apiConfig.getBaseUrl() ?? DEFAULT_URL);
   const [connected, setConnected] = useState(apiConfig.isConnected());
-  const [seeded, setSeeded] = useState(false);
   const [connecting, setConnecting] = useState(false);
   const [connectError, setConnectError] = useState<string | null>(null);
 
@@ -52,7 +54,7 @@ export default function Settings() {
   function handleLoadSampleData() {
     clearLocalData();
     seedData();
-    setSeeded(true);
+    navigate(ROUTE_NAMES.home);
   }
 
   return (
@@ -109,12 +111,9 @@ export default function Settings() {
         </CardHeader>
         {!connected && (
           <CardContent className="flex flex-col gap-3">
-            <div className="flex items-center gap-3">
-              <Button variant="outline" onClick={handleLoadSampleData} className="w-fit">
-                Load Sample Data
-              </Button>
-              {seeded && <span className="text-muted-foreground text-sm">Sample data loaded.</span>}
-            </div>
+            <Button variant="outline" onClick={handleLoadSampleData} className="w-fit">
+              Load Sample Data
+            </Button>
           </CardContent>
         )}
       </Card>

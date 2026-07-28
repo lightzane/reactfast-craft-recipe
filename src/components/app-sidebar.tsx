@@ -1,10 +1,3 @@
-import {
-  LucideChefHat,
-  LucideHome,
-  LucideInfo,
-  LucideListChecks,
-  LucideSettings,
-} from 'lucide-react';
 import { NavLink, useLocation } from 'react-router';
 
 import {
@@ -19,15 +12,7 @@ import {
   SidebarMenuItem,
   SidebarTrigger,
 } from '@/components/ui/sidebar';
-import { ROUTE_NAMES } from '@/router/constants';
-
-const navItems = [
-  { title: 'Home', url: ROUTE_NAMES.home, icon: LucideHome },
-  { title: 'Recipes', url: ROUTE_NAMES.recipes, icon: LucideChefHat },
-  { title: 'Tasks', url: ROUTE_NAMES.tasks, icon: LucideListChecks },
-  { title: 'About', url: ROUTE_NAMES.about, icon: LucideInfo },
-  { title: 'Settings', url: ROUTE_NAMES.settings, icon: LucideSettings },
-];
+import { navItems } from '@/components/nav-items';
 
 export default function AppSidebar() {
   const location = useLocation();
