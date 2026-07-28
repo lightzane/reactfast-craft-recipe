@@ -1,3 +1,4 @@
+import { LucideArrowLeft } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { CraftPanel } from '@/components/craft-panel';
@@ -34,6 +35,9 @@ export default function Home() {
   const [maxCapacity, setMaxCapacity] = useState(0);
   const [loading, setLoading] = useState(true);
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
+  // Stack of item ids drilled through via ingredient clicks, so the dialog
+  // can offer a "Back" step to the item that led here.
+  const [itemTrail, setItemTrail] = useState<string[]>([]);
   const [search, setSearch] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [craftability, setCraftability] = useState<Craftability | undefined>(undefined);
@@ -82,6 +86,20 @@ export default function Home() {
     }
     recipeService.getCraftability(selectedRecipe.id).then(setCraftability);
   }, [selectedRecipe]);
+
+  function handleSelectItem(itemId: string) {
+    if (selectedItemId) {
+      setItemTrail((prev) => [...prev, selectedItemId]);
+    }
+    setSelectedItemId(itemId);
+  }
+
+  function handleBack() {
+    const previous = itemTrail[itemTrail.length - 1];
+    if (previous === undefined) return;
+    setItemTrail((prev) => prev.slice(0, -1));
+    setSelectedItemId(previous);
+  }
 
   async function handleGrow(itemId: string, growAmount: number) {
     try {
@@ -200,7 +218,10 @@ export default function Home() {
                   <Tooltip key={item.id}>
                     <TooltipTrigger asChild>
                       <button
-                        onClick={() => setSelectedItemId(item.id)}
+                        onClick={() => {
+                          setItemTrail([]);
+                          setSelectedItemId(item.id);
+                        }}
                         aria-label={item.name}
                         className={cn(
                           'bg-card hover:border-primary relative flex aspect-square items-center justify-center rounded-lg border p-2 transition-colors',
@@ -228,13 +249,25 @@ export default function Home() {
 
       <Dialog
         open={selectedItem !== null}
-        onOpenChange={(open) => !open && setSelectedItemId(null)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setSelectedItemId(null);
+            setItemTrail([]);
+          }
+        }}
       >
         <DialogContent>
           {selectedItem && (
             <>
               <DialogHeader>
-                <DialogTitle>{selectedItem.name}</DialogTitle>
+                <div className="flex items-center gap-1">
+                  {itemTrail.length > 0 && (
+                    <Button variant="ghost" size="icon-sm" aria-label="Back" onClick={handleBack}>
+                      <LucideArrowLeft />
+                    </Button>
+                  )}
+                  <DialogTitle>{selectedItem.name}</DialogTitle>
+                </div>
                 <DialogDescription>
                   {selectedRecipe
                     ? `Produces ${selectedRecipe.outputQuantity} per craft`
@@ -262,6 +295,7 @@ export default function Home() {
                   crafting={crafting}
                   onCraftOnce={handleCraftOnce}
                   onCraftMax={handleCraftMax}
+                  onSelectItem={handleSelectItem}
                 />
               )}
             </>

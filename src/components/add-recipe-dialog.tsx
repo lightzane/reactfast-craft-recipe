@@ -1,4 +1,4 @@
-import { Plus, Trash2 } from 'lucide-react';
+import { LucidePlus, LucideTrash2 } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -141,7 +141,7 @@ export function AddRecipeDialog({ items, onCreated }: AddRecipeDialogProps) {
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         <Button variant="outline">
-          <Plus />
+          <LucidePlus />
           Add Recipe
         </Button>
       </DialogTrigger>
@@ -212,12 +212,12 @@ export function AddRecipeDialog({ items, onCreated }: AddRecipeDialogProps) {
                   onClick={() => removeIngredientRow(index)}
                   aria-label="Remove ingredient"
                 >
-                  <Trash2 />
+                  <LucideTrash2 />
                 </Button>
               </div>
             ))}
             <Button variant="outline" size="sm" className="w-fit" onClick={addIngredientRow}>
-              <Plus />
+              <LucidePlus />
               Add Ingredient
             </Button>
           </div>

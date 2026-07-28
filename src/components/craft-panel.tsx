@@ -13,6 +13,8 @@ type CraftPanelProps = {
   crafting: boolean;
   onCraftOnce: () => void;
   onCraftMax: () => void;
+  /** When provided, ingredient rows become clickable shortcuts to that item. */
+  onSelectItem?: (itemId: string) => void;
 };
 
 /**
@@ -28,6 +30,7 @@ export function CraftPanel({
   crafting,
   onCraftOnce,
   onCraftMax,
+  onSelectItem,
 }: CraftPanelProps) {
   function getItem(itemId: string): Item | undefined {
     return items.find((item) => item.id === itemId);
@@ -42,14 +45,12 @@ export function CraftPanel({
           const item = getItem(ingredient.itemId);
           const have = quantities[ingredient.itemId] ?? 0;
           const enough = have >= ingredient.quantityRequired;
-          return (
-            <li
-              key={ingredient.itemId}
-              className={cn(
-                'flex items-center gap-2 rounded-md px-2 py-1.5',
-                enough ? 'bg-muted/50' : 'bg-destructive/10'
-              )}
-            >
+          const rowClassName = cn(
+            'flex items-center gap-2 rounded-md px-2 py-1.5',
+            enough ? 'bg-muted/50' : 'bg-destructive/10'
+          );
+          const rowContent = (
+            <>
               {item && (
                 <img src={item.imageUrl} alt="" className="h-6 w-6 shrink-0 object-contain" />
               )}
@@ -62,6 +63,26 @@ export function CraftPanel({
               >
                 {have} / {ingredient.quantityRequired}
               </span>
+            </>
+          );
+
+          if (!onSelectItem) {
+            return (
+              <li key={ingredient.itemId} className={rowClassName}>
+                {rowContent}
+              </li>
+            );
+          }
+
+          return (
+            <li key={ingredient.itemId}>
+              <button
+                type="button"
+                onClick={() => onSelectItem(ingredient.itemId)}
+                className={cn(rowClassName, 'hover:bg-accent w-full text-left transition-colors')}
+              >
+                {rowContent}
+              </button>
             </li>
           );
         })}

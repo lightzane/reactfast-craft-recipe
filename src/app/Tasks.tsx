@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react';
+import { LucideCheck } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { EmptyState } from '@/components/empty-state';
@@ -185,7 +185,7 @@ export default function Tasks() {
                   />
                   {task.completed ? (
                     <span className="ring-background absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full bg-green-600 ring-2 dark:bg-green-500">
-                      <Check className="size-3.5 text-white" strokeWidth={3} />
+                      <LucideCheck className="size-3.5 text-white" strokeWidth={3} />
                     </span>
                   ) : (
                     <Badge variant="default" className="absolute right-1 bottom-1">

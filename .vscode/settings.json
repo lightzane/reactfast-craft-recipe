@@ -1,0 +1,4 @@
+{
+  "tailwindCSS.classFunctions": ["cn", "twMerge", "tv"],
+  "tailwindCSS.classAttributes": ["class", "className"]
+}
