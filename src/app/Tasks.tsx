@@ -73,6 +73,7 @@ export default function Tasks() {
       // The board may have regenerated an entirely new set of 5 tasks, so
       // this needs a full refetch — not just an in-place patch of one task.
       await refreshBoard();
+      setSelectedTaskId(null);
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : 'Failed to turn in task.');
     }
