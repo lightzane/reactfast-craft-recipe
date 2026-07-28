@@ -42,6 +42,11 @@ export class TaskBoard {
       this.generateNewTasks();
     }
   }
+
+  /** Removes every task, emptying the board. */
+  clear(): void {
+    this.tasks = [];
+  }
 }
 
 /** Picks `count` random items from an array, without repeating the same item twice. */

@@ -13,7 +13,7 @@
 
   "overrides": [
     {
-      "files": ["**/utils/**/*.ts"],
+      "files": ["**/utils/**/*.ts", "**/services/http.ts"],
       "options": {
         "printWidth": 150
       }

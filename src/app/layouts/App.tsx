@@ -1,28 +1,23 @@
-import { Button } from '@/components/ui/button';
-import { ROUTE_NAMES } from '@/router/constants';
-import { LucideHome, LucideInfo } from 'lucide-react';
-import { NavLink, Outlet } from 'react-router';
+import { Outlet } from 'react-router';
+
+import AppSidebar from '@/app/layouts/AppSidebar';
+import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
+import { TooltipProvider } from '@/components/ui/tooltip';
 
 export default function App() {
   return (
-    <>
-      <header>Header</header>
-      <aside>
-        <Button asChild variant="outline" size="icon">
-          <NavLink to={ROUTE_NAMES.home}>
-            <LucideHome />
-          </NavLink>
-        </Button>
-        <Button asChild variant="outline" size="icon">
-          <NavLink to={ROUTE_NAMES.about}>
-            <LucideInfo />
-          </NavLink>
-        </Button>
-      </aside>
-      <div>
-        <Outlet />
-      </div>
-      <footer>Footer</footer>
-    </>
+    <TooltipProvider>
+      <SidebarProvider>
+        <AppSidebar />
+        <SidebarInset>
+          <div className="flex-1">
+            <Outlet />
+          </div>
+          <footer className="text-muted-foreground border-t p-4 text-center text-sm">
+            Craftory — a crafting sandbox demo
+          </footer>
+        </SidebarInset>
+      </SidebarProvider>
+    </TooltipProvider>
   );
 }

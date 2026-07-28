@@ -63,6 +63,11 @@ export class RecipeList {
     this.recipes.splice(index, 1);
     return true;
   }
+
+  /** Removes every recipe. */
+  clear(): void {
+    this.recipes = [];
+  }
 }
 
 /**

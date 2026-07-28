@@ -7,6 +7,7 @@ import { HashRouter, Route, Routes } from 'react-router';
 import About from '@/app/About';
 import Home from '@/app/Home';
 import App from '@/app/layouts/App';
+import Settings from '@/app/Settings';
 import { seedData } from '@/data/seed';
 import { ROUTE_NAMES } from '@/router/constants';
 
@@ -19,6 +20,7 @@ createRoot(document.getElementById('root')!).render(
         <Route path="/" element={<App />}>
           <Route index element={<Home />}></Route>
           <Route path={ROUTE_NAMES.about} element={<About />}></Route>
+          <Route path={ROUTE_NAMES.settings} element={<Settings />}></Route>
         </Route>
       </Routes>
     </HashRouter>

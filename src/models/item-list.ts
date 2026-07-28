@@ -55,6 +55,11 @@ export class ItemList {
     this.items.splice(index, 1);
     return true;
   }
+
+  /** Removes every item. */
+  clear(): void {
+    this.items = [];
+  }
 }
 
 /**

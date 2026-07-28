@@ -81,6 +81,11 @@ export class Inventory {
   grow(itemId: string, amount: number): boolean {
     return this.addQuantity(itemId, amount);
   }
+
+  /** Removes every entry, emptying the inventory. maxCapacity is unaffected. */
+  clear(): void {
+    this.entries = [];
+  }
 }
 
 /**

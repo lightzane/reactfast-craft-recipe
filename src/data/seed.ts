@@ -179,3 +179,15 @@ export function seedData() {
   // --- Kick off the first set of 5 random tasks ---
   taskBoard.generateNewTasks();
 }
+
+/**
+ * Wipes the local in-memory sample data (items, recipes, inventory, tasks).
+ * Call this when connecting to a FastAPI backend, so the local demo data
+ * doesn't linger in memory or resurface if the user later disconnects.
+ */
+export function clearLocalData() {
+  itemList.clear();
+  recipeList.clear();
+  inventory.clear();
+  taskBoard.clear();
+}
