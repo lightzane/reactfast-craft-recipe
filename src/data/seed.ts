@@ -32,10 +32,30 @@ export function seedData() {
     imageUrl: 'https://dodo.ac/np/images/6/68/Sugarcane_NH_Inv_Icon.png',
     growAmount: 3,
   });
+  const cherry = itemList.create({
+    name: 'Cherry',
+    imageUrl: 'https://dodo.ac/np/images/9/96/Cherry_NH_Inv_Icon.png',
+    growAmount: 2,
+  });
+  const peach = itemList.create({
+    name: 'Peach',
+    imageUrl: 'https://dodo.ac/np/images/4/4e/Peach_NH_Inv_Icon.png',
+    growAmount: 1,
+  });
   const clumpOfWeeds = itemList.create({
     name: 'Clump of Weeds',
-    imageUrl: 'https://dodo.ac/np/images/8/82/Clump_of_Weeds_NH_Icon.png',
+    imageUrl: 'https://dodo.ac/np/images/d/d4/Clump_of_Weeds_NH_Inv_Icon.png',
     growAmount: 5,
+  });
+  const manilaClam = itemList.create({
+    name: 'Manila Clam',
+    imageUrl: 'https://dodo.ac/np/images/c/c4/Manila_Clam_NH_Inv_Icon.png',
+    growAmount: 10,
+  });
+  const redSnapper = itemList.create({
+    name: 'Red Snapper',
+    imageUrl: 'https://dodo.ac/np/images/c/c1/Red_Snapper_NH_Icon.png',
+    growAmount: 1,
   });
   const seaBass = itemList.create({
     name: 'Sea Bass',
@@ -78,12 +98,40 @@ export function seedData() {
     name: 'Organic Bread',
     imageUrl: 'https://dodo.ac/np/images/1/19/Organic_Bread_NH_DIY_Icon.png',
   });
+  const pesceAllAcquaPazza = itemList.create({
+    name: `Pesce all'acqua pazza`,
+    imageUrl: 'https://dodo.ac/np/images/d/d2/Pesce_All%27acqua_Pazza_NH_DIY_Icon.png',
+  });
   const grilledSeaBassWithHerbs = itemList.create({
     name: 'Grilled sea bass with herbs',
     imageUrl: 'https://dodo.ac/np/images/6/65/Grilled_Sea_Bass_with_Herbs_NH_DIY_Icon.png',
   });
+  const pancake = itemList.create({
+    name: 'Pancake',
+    imageUrl: 'https://dodo.ac/np/images/c/c0/Pancakes_NH_Icon.png',
+  });
+  const cherryJam = itemList.create({
+    name: 'Cherry Jam',
+    imageUrl: 'https://dodo.ac/np/images/0/04/Cherry_Jam_NH_Icon.png',
+  });
+  const cherryPie = itemList.create({
+    name: 'Cherry Pie',
+    imageUrl: 'https://dodo.ac/np/images/5/5a/Cherry_Pie_NH_Icon.png',
+  });
+  const cherryTart = itemList.create({
+    name: 'Cherry Tart',
+    imageUrl: 'https://dodo.ac/np/images/a/a8/Cherry_Tart_NH_Icon.png',
+  });
+  const peachPie = itemList.create({
+    name: 'Peach Pie',
+    imageUrl: 'https://dodo.ac/np/images/d/de/Peach_Pie_NH_Icon.png',
+  });
+  const peachTart = itemList.create({
+    name: 'Peach Tart',
+    imageUrl: 'https://dodo.ac/np/images/1/14/Peach_Tart_NH_Icon.png',
+  });
 
-  // --- Recipes: raw -> intermediate (4), matching real ACNH cooking recipes ---
+  // --- Recipes: raw -> intermediate, matching real ACNH cooking recipes ---
   recipeList.create({
     name: flour.name,
     imageUrl: flour.imageUrl,
@@ -116,7 +164,7 @@ export function seedData() {
     outputQuantity: 3,
   });
 
-  // --- Recipes: intermediate -> final dish (4), matching real ACNH cooking recipes ---
+  // --- Recipes: intermediate -> final dish, matching real ACNH cooking recipes ---
   recipeList.create({
     name: carrotPotage.name,
     imageUrl: carrotPotage.imageUrl,
@@ -159,6 +207,18 @@ export function seedData() {
   });
 
   recipeList.create({
+    name: pesceAllAcquaPazza.name,
+    imageUrl: pesceAllAcquaPazza.imageUrl,
+    ingredients: [
+      new RecipeIngredient({ itemId: redSnapper.id, quantityRequired: 1 }),
+      new RecipeIngredient({ itemId: tomato.id, quantityRequired: 1 }),
+      new RecipeIngredient({ itemId: manilaClam.id, quantityRequired: 1 }),
+    ],
+    outputItemId: pesceAllAcquaPazza.id,
+    outputQuantity: 1,
+  });
+
+  recipeList.create({
     name: grilledSeaBassWithHerbs.name,
     imageUrl: grilledSeaBassWithHerbs.imageUrl,
     ingredients: [
@@ -166,6 +226,73 @@ export function seedData() {
       new RecipeIngredient({ itemId: clumpOfWeeds.id, quantityRequired: 5 }),
     ],
     outputItemId: grilledSeaBassWithHerbs.id,
+    outputQuantity: 1,
+  });
+
+  recipeList.create({
+    name: pancake.name,
+    imageUrl: pancake.imageUrl,
+    ingredients: [
+      new RecipeIngredient({ itemId: flour.id, quantityRequired: 2 }),
+      new RecipeIngredient({ itemId: sugar.id, quantityRequired: 2 }),
+    ],
+    outputItemId: pancake.id,
+    outputQuantity: 1,
+  });
+
+  recipeList.create({
+    name: cherryJam.name,
+    imageUrl: cherryJam.imageUrl,
+    ingredients: [new RecipeIngredient({ itemId: cherry.id, quantityRequired: 3 })],
+    outputItemId: cherryJam.id,
+    outputQuantity: 1,
+  });
+
+  recipeList.create({
+    name: cherryPie.name,
+    imageUrl: cherryPie.imageUrl,
+    ingredients: [
+      new RecipeIngredient({ itemId: flour.id, quantityRequired: 3 }),
+      new RecipeIngredient({ itemId: sugar.id, quantityRequired: 2 }),
+      new RecipeIngredient({ itemId: cherry.id, quantityRequired: 2 }),
+    ],
+    outputItemId: cherryPie.id,
+    outputQuantity: 1,
+  });
+
+  recipeList.create({
+    name: cherryTart.name,
+    imageUrl: cherryTart.imageUrl,
+    ingredients: [
+      new RecipeIngredient({ itemId: flour.id, quantityRequired: 1 }),
+      new RecipeIngredient({ itemId: sugar.id, quantityRequired: 1 }),
+      new RecipeIngredient({ itemId: cherry.id, quantityRequired: 1 }),
+    ],
+    outputItemId: cherryTart.id,
+    outputQuantity: 1,
+  });
+
+  recipeList.create({
+    name: peachPie.name,
+    imageUrl: peachPie.imageUrl,
+    ingredients: [
+      new RecipeIngredient({ itemId: flour.id, quantityRequired: 3 }),
+      new RecipeIngredient({ itemId: sugar.id, quantityRequired: 2 }),
+      new RecipeIngredient({ itemId: peach.id, quantityRequired: 2 }),
+    ],
+    outputItemId: peachPie.id,
+    outputQuantity: 1,
+  });
+
+  recipeList.create({
+    name: peachTart.name,
+    imageUrl: peachTart.imageUrl,
+    ingredients: [
+      new RecipeIngredient({ itemId: flour.id, quantityRequired: 1 }),
+      new RecipeIngredient({ itemId: sugar.id, quantityRequired: 1 }),
+      new RecipeIngredient({ itemId: peach.id, quantityRequired: 1 }),
+    ],
+    outputItemId: peachTart.id,
     outputQuantity: 1,
   });
 

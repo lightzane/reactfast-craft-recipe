@@ -102,18 +102,18 @@ export default function Home() {
   const sections: Section[] = [
     {
       title: 'Raw Materials',
-      items: filteredItems.filter((item) => item.growAmount !== undefined),
+      items: filteredItems.filter((item) => item.growAmount != null),
     },
     {
       title: 'Components',
       items: filteredItems.filter(
-        (item) => item.growAmount === undefined && ingredientItemIds.has(item.id)
+        (item) => item.growAmount == null && ingredientItemIds.has(item.id)
       ),
     },
     {
       title: 'Finished Goods',
       items: filteredItems.filter(
-        (item) => item.growAmount === undefined && !ingredientItemIds.has(item.id)
+        (item) => item.growAmount == null && !ingredientItemIds.has(item.id)
       ),
     },
   ].filter((section) => section.items.length > 0);
@@ -194,7 +194,7 @@ export default function Home() {
                 alt={selectedItem.name}
                 className="mx-auto h-32 w-32 object-contain"
               />
-              {selectedItem.growAmount !== undefined && (
+              {selectedItem.growAmount != null && (
                 <DialogFooter>
                   <Button onClick={() => handleGrow(selectedItem.id, selectedItem.growAmount!)}>
                     Grow (+{selectedItem.growAmount})

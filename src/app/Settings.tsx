@@ -7,22 +7,46 @@ import { Input } from '@/components/ui/input';
 import { clearLocalData, seedData } from '@/data/seed';
 import { apiConfig } from '@/services/api-config';
 
+const DEFAULT_URL = 'http://localhost:8000';
+
 export default function Settings() {
-  const [url, setUrl] = useState(apiConfig.getBaseUrl() ?? '');
+  const [url, setUrl] = useState(apiConfig.getBaseUrl() ?? DEFAULT_URL);
   const [connected, setConnected] = useState(apiConfig.isConnected());
   const [seeded, setSeeded] = useState(false);
+  const [connecting, setConnecting] = useState(false);
+  const [connectError, setConnectError] = useState<string | null>(null);
 
-  function handleConnect() {
-    if (!url.trim()) return;
+  async function handleConnect() {
+    const trimmedUrl = url.trim();
+    if (!trimmedUrl) return;
+
+    setConnecting(true);
+    setConnectError(null);
+
+    try {
+      const res = await fetch(`${trimmedUrl}/health`);
+      if (!res.ok) {
+        throw new Error(`Server responded with ${res.status}.`);
+      }
+    } catch {
+      setConnectError(
+        "Couldn't reach a FastAPI server at that URL. Check it's running and the address is correct."
+      );
+      setConnecting(false);
+      return;
+    }
+
     clearLocalData();
-    apiConfig.setBaseUrl(url.trim());
+    apiConfig.setBaseUrl(trimmedUrl);
     setConnected(true);
+    setConnecting(false);
   }
 
   function handleDisconnect() {
     apiConfig.clearBaseUrl();
-    setUrl('');
+    setUrl(DEFAULT_URL);
     setConnected(false);
+    setConnectError(null);
   }
 
   function handleLoadSampleData() {
@@ -38,7 +62,7 @@ export default function Settings() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             Backend Connection
-            {connected && <Badge>Connected</Badge>}
+            {connected && <Badge className="bg-green-600 dark:bg-green-500">Connected</Badge>}
           </CardTitle>
           <CardDescription>
             Optionally connect a FastAPI server to replace the built-in sample data with real API
@@ -51,7 +75,7 @@ export default function Settings() {
               <p className="text-muted-foreground text-sm">
                 Connected to: <span className="font-mono">{apiConfig.getBaseUrl()}</span>
               </p>
-              <Button variant="outline" onClick={handleDisconnect} className="w-fit">
+              <Button variant="destructive" onClick={handleDisconnect} className="w-fit">
                 Disconnect
               </Button>
             </>
@@ -60,10 +84,14 @@ export default function Settings() {
               <Input
                 placeholder="http://localhost:8000"
                 value={url}
-                onChange={(e) => setUrl(e.target.value)}
+                onChange={(e) => {
+                  setUrl(e.target.value);
+                  setConnectError(null);
+                }}
               />
-              <Button onClick={handleConnect} className="w-fit">
-                Connect
+              {connectError && <p className="text-destructive text-sm">{connectError}</p>}
+              <Button onClick={handleConnect} disabled={connecting} className="w-fit">
+                {connecting ? 'Connecting...' : 'Connect'}
               </Button>
             </>
           )}
