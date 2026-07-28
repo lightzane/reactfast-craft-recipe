@@ -2,6 +2,7 @@ import { Check } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { EmptyState } from '@/components/empty-state';
+import { ErrorDialog } from '@/components/error-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -27,6 +28,7 @@ export default function Tasks() {
   const [loading, setLoading] = useState(true);
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [turningIn, setTurningIn] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   async function refreshBoard() {
     const [allTasks, entries] = await Promise.all([
@@ -39,16 +41,21 @@ export default function Tasks() {
 
   async function loadData() {
     setLoading(true);
-    const [allTasks, allRecipes, entries] = await Promise.all([
-      taskService.getAll(),
-      recipeService.getAll(),
-      inventoryService.getAll(),
-    ]);
+    try {
+      const [allTasks, allRecipes, entries] = await Promise.all([
+        taskService.getAll(),
+        recipeService.getAll(),
+        inventoryService.getAll(),
+      ]);
 
-    setTasks(allTasks);
-    setRecipes(allRecipes);
-    setQuantities(Object.fromEntries(entries.map((entry) => [entry.itemId, entry.quantity])));
-    setLoading(false);
+      setTasks(allTasks);
+      setRecipes(allRecipes);
+      setQuantities(Object.fromEntries(entries.map((entry) => [entry.itemId, entry.quantity])));
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'Failed to load tasks.');
+    } finally {
+      setLoading(false);
+    }
   }
 
   useEffect(() => {
@@ -61,11 +68,13 @@ export default function Tasks() {
 
   async function handleTurnIn(task: Task) {
     setTurningIn(true);
-    const success = await taskService.turnIn(task.id);
-    if (success) {
+    try {
+      await taskService.turnIn(task.id);
       // The board may have regenerated an entirely new set of 5 tasks, so
       // this needs a full refetch — not just an in-place patch of one task.
       await refreshBoard();
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'Failed to turn in task.');
     }
     setTurningIn(false);
   }
@@ -83,6 +92,7 @@ export default function Tasks() {
           actionLabel="Go to Settings"
           actionTo={`/${ROUTE_NAMES.settings}`}
         />
+        <ErrorDialog message={errorMessage} onClose={() => setErrorMessage(null)} />
       </div>
     );
   }
@@ -166,6 +176,8 @@ export default function Tasks() {
           )}
         </DialogContent>
       </Dialog>
+
+      <ErrorDialog message={errorMessage} onClose={() => setErrorMessage(null)} />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { EmptyState } from '@/components/empty-state';
+import { ErrorDialog } from '@/components/error-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -34,6 +35,7 @@ export default function Recipes() {
   const [selectedRecipeId, setSelectedRecipeId] = useState<string | null>(null);
   const [crafting, setCrafting] = useState(false);
   const [search, setSearch] = useState('');
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   async function refreshQuantities() {
     const entries = await inventoryService.getAll();
@@ -49,17 +51,22 @@ export default function Recipes() {
 
   async function loadData() {
     setLoading(true);
-    const [allRecipes, allItems, entries] = await Promise.all([
-      recipeService.getAll(),
-      itemService.getAll(),
-      inventoryService.getAll(),
-    ]);
+    try {
+      const [allRecipes, allItems, entries] = await Promise.all([
+        recipeService.getAll(),
+        itemService.getAll(),
+        inventoryService.getAll(),
+      ]);
 
-    setRecipes(allRecipes);
-    setItems(allItems);
-    setQuantities(Object.fromEntries(entries.map((entry) => [entry.itemId, entry.quantity])));
-    await refreshCraftability(allRecipes);
-    setLoading(false);
+      setRecipes(allRecipes);
+      setItems(allItems);
+      setQuantities(Object.fromEntries(entries.map((entry) => [entry.itemId, entry.quantity])));
+      await refreshCraftability(allRecipes);
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'Failed to load recipes.');
+    } finally {
+      setLoading(false);
+    }
   }
 
   useEffect(() => {
@@ -80,10 +87,12 @@ export default function Recipes() {
 
   async function handleCraftOnce(recipe: Recipe) {
     setCrafting(true);
-    const success = await recipeService.craft(recipe.id);
-    if (success) {
+    try {
+      await recipeService.craft(recipe.id);
       await refreshQuantities();
       await refreshCraftability(recipes);
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'Failed to craft.');
     }
     setCrafting(false);
   }
@@ -91,9 +100,12 @@ export default function Recipes() {
   async function handleCraftMax(recipe: Recipe) {
     setCrafting(true);
     const times = craftability[recipe.id]?.maxCraftable ?? 0;
-    for (let i = 0; i < times; i++) {
-      const success = await recipeService.craft(recipe.id);
-      if (!success) break;
+    try {
+      for (let i = 0; i < times; i++) {
+        await recipeService.craft(recipe.id);
+      }
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'Failed to craft.');
     }
     await refreshQuantities();
     await refreshCraftability(recipes);
@@ -113,6 +125,7 @@ export default function Recipes() {
           actionLabel="Go to Settings"
           actionTo={`/${ROUTE_NAMES.settings}`}
         />
+        <ErrorDialog message={errorMessage} onClose={() => setErrorMessage(null)} />
       </div>
     );
   }
@@ -244,6 +257,8 @@ export default function Recipes() {
           )}
         </DialogContent>
       </Dialog>
+
+      <ErrorDialog message={errorMessage} onClose={() => setErrorMessage(null)} />
     </div>
   );
 }

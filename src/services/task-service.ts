@@ -12,12 +12,12 @@ export const taskService = {
     return taskBoard.tasks;
   },
 
-  /** Turns in a task: consumes its required quantity from the inventory and marks it completed. */
-  async turnIn(taskId: string): Promise<boolean> {
+  /** Turns in a task: consumes its required quantity from the inventory and marks it completed. Throws on failure. */
+  async turnIn(taskId: string): Promise<void> {
     if (apiConfig.isConnected()) {
       await http.post<void>(`/tasks/${taskId}/turn-in`, {});
-      return true;
+      return;
     }
-    return taskBoard.turnInTask(taskId, inventory);
+    taskBoard.turnInTask(taskId, inventory);
   },
 };

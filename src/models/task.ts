@@ -26,16 +26,19 @@ export class Task {
 
   /**
    * Turns in this task: removes quantityRequired of the recipe's output from
-   * the inventory and marks the task completed. Returns false (no changes)
-   * if it's already completed or the inventory doesn't hold enough.
+   * the inventory and marks the task completed. Throws a descriptive error
+   * if it's already completed or the inventory doesn't hold enough — mirrors
+   * how a FastAPI endpoint would raise an HTTPException with a message.
    */
-  turnIn(inventory: Inventory, recipe: Recipe): boolean {
-    if (this.completed || !this.canTurnIn(inventory, recipe)) {
-      return false;
+  turnIn(inventory: Inventory, recipe: Recipe): void {
+    if (this.completed) {
+      throw new Error('This task has already been turned in.');
+    }
+    if (!this.canTurnIn(inventory, recipe)) {
+      throw new Error(`Not enough ${recipe.name} to turn in — need ${this.quantityRequired}.`);
     }
 
     inventory.removeQuantity(recipe.outputItemId, this.quantityRequired);
     this.completed = true;
-    return true;
   }
 }

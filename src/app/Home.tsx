@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { EmptyState } from '@/components/empty-state';
+import { ErrorDialog } from '@/components/error-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -31,23 +32,31 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   async function loadData() {
     setLoading(true);
-    const [allItems, allRecipes, capacity] = await Promise.all([
-      itemService.getAll(),
-      recipeService.getAll(),
-      inventoryService.getMaxCapacity(),
-    ]);
-    const quantityEntries = await Promise.all(
-      allItems.map(async (item) => [item.id, await inventoryService.getQuantity(item.id)] as const)
-    );
+    try {
+      const [allItems, allRecipes, capacity] = await Promise.all([
+        itemService.getAll(),
+        recipeService.getAll(),
+        inventoryService.getMaxCapacity(),
+      ]);
+      const quantityEntries = await Promise.all(
+        allItems.map(
+          async (item) => [item.id, await inventoryService.getQuantity(item.id)] as const
+        )
+      );
 
-    setItems(allItems);
-    setRecipes(allRecipes);
-    setQuantities(Object.fromEntries(quantityEntries));
-    setMaxCapacity(capacity);
-    setLoading(false);
+      setItems(allItems);
+      setRecipes(allRecipes);
+      setQuantities(Object.fromEntries(quantityEntries));
+      setMaxCapacity(capacity);
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'Failed to load inventory.');
+    } finally {
+      setLoading(false);
+    }
   }
 
   useEffect(() => {
@@ -55,11 +64,13 @@ export default function Home() {
   }, []);
 
   async function handleGrow(itemId: string, growAmount: number) {
-    const grew = await inventoryService.grow(itemId, growAmount);
-    if (!grew) return;
-
-    const quantity = await inventoryService.getQuantity(itemId);
-    setQuantities((prev) => ({ ...prev, [itemId]: quantity }));
+    try {
+      await inventoryService.grow(itemId, growAmount);
+      const quantity = await inventoryService.getQuantity(itemId);
+      setQuantities((prev) => ({ ...prev, [itemId]: quantity }));
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'Failed to grow item.');
+    }
   }
 
   if (loading) {
@@ -75,6 +86,7 @@ export default function Home() {
           actionLabel="Go to Settings"
           actionTo={`/${ROUTE_NAMES.settings}`}
         />
+        <ErrorDialog message={errorMessage} onClose={() => setErrorMessage(null)} />
       </div>
     );
   }
@@ -193,6 +205,8 @@ export default function Home() {
           )}
         </DialogContent>
       </Dialog>
+
+      <ErrorDialog message={errorMessage} onClose={() => setErrorMessage(null)} />
     </div>
   );
 }

@@ -18,13 +18,31 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     },
   });
 
-  if (!res.ok) {
-    throw new Error(`Request failed: ${res.status} ${res.statusText}`);
-  }
-
   // Some responses (like DELETE) may have no body at all.
   const text = await res.text();
+
+  if (!res.ok) {
+    // FastAPI's HTTPException responses look like { "detail": "message" } —
+    // surface that custom message instead of a generic status line, so
+    // whatever the backend raised is what the student sees in the UI.
+    throw new Error(extractErrorMessage(text) ?? `Request failed: ${res.status} ${res.statusText}`);
+  }
+
   return text ? (JSON.parse(text) as T) : (undefined as T);
+}
+
+/** Pulls a human-readable message out of an error response body, if there is one. */
+function extractErrorMessage(text: string): string | undefined {
+  if (!text) return undefined;
+
+  try {
+    const body = JSON.parse(text);
+    if (typeof body.detail === 'string') return body.detail;
+    if (typeof body.message === 'string') return body.message;
+  } catch {
+    // Response wasn't JSON — nothing to extract.
+  }
+  return undefined;
 }
 
 export const http = {

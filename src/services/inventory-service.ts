@@ -18,12 +18,16 @@ export const inventoryService = {
     return inventory.getQuantity(itemId);
   },
 
-  async grow(itemId: string, amount: number): Promise<boolean> {
+  /** Grows an item's quantity. Throws if the inventory doesn't have room for it. */
+  async grow(itemId: string, amount: number): Promise<void> {
     if (apiConfig.isConnected()) {
       await http.post<void>(`/inventory/${itemId}/grow`, { amount });
-      return true;
+      return;
     }
-    return inventory.grow(itemId, amount);
+    const grew = inventory.grow(itemId, amount);
+    if (!grew) {
+      throw new Error('Inventory is full — not enough room to grow more.');
+    }
   },
 
   async getMaxCapacity(): Promise<number> {

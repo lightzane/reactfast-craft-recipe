@@ -67,28 +67,35 @@ export class Recipe {
     return netTotal <= inventory.maxCapacity;
   }
 
-  /**
-   * Attempts to craft this recipe: consumes ingredients, adds the output.
-   * Returns true if crafting succeeded, false if ingredients were missing
-   * or the inventory didn't have room for the output.
-   */
-  craft(inventory: Inventory): boolean {
-    if (!this.canCraft(inventory) || !this.hasRoomToCraft(inventory)) {
-      return false;
-    }
-
+  /** Mutates the inventory for one craft. Only call once canCraft/hasRoomToCraft are known true. */
+  private applyCraft(inventory: Inventory): void {
     for (const ingredient of this.ingredients) {
       inventory.removeQuantity(ingredient.itemId, ingredient.quantityRequired);
     }
+    inventory.addQuantity(this.outputItemId, this.outputQuantity);
+  }
 
-    return inventory.addQuantity(this.outputItemId, this.outputQuantity);
+  /**
+   * Attempts to craft this recipe: consumes ingredients, adds the output.
+   * Throws a descriptive error if ingredients are missing or there's no
+   * room — mirrors how a FastAPI endpoint would raise an HTTPException with
+   * a message, so the same failure reads the same way locally or remotely.
+   */
+  craft(inventory: Inventory): void {
+    if (!this.canCraft(inventory)) {
+      throw new Error(`Not enough ingredients to craft ${this.name}.`);
+    }
+    if (!this.hasRoomToCraft(inventory)) {
+      throw new Error(`Inventory is full — no room to craft ${this.name}.`);
+    }
+    this.applyCraft(inventory);
   }
 
   /**
    * How many times this recipe could be crafted in a row right now, respecting
-   * both ingredients and capacity. Simulates by repeatedly calling craft()
-   * against a disposable clone of the inventory, so it can never drift from
-   * craft()'s own rules.
+   * both ingredients and capacity. Simulates against a disposable clone of
+   * the inventory using the same canCraft/hasRoomToCraft checks craft() uses,
+   * so it can never drift from craft()'s own rules.
    */
   maxCraftable(inventory: Inventory): number {
     const scratch = new Inventory(
@@ -97,7 +104,8 @@ export class Recipe {
     );
 
     let count = 0;
-    while (this.craft(scratch)) {
+    while (this.canCraft(scratch) && this.hasRoomToCraft(scratch)) {
+      this.applyCraft(scratch);
       count++;
     }
     return count;

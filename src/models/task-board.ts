@@ -20,21 +20,22 @@ export class TaskBoard {
 
   /**
    * Turns in a task by id: consumes its required quantity of the recipe's
-   * output from the inventory and marks it completed. Returns false if the
+   * output from the inventory and marks it completed. Throws if the
    * task/recipe can't be found or the inventory doesn't hold enough.
    */
-  turnInTask(taskId: string, inventory: Inventory): boolean {
+  turnInTask(taskId: string, inventory: Inventory): void {
     const task = this.tasks.find((t) => t.id === taskId);
-    const recipe = task ? recipeList.getById(task.recipeId) : undefined;
-    if (!task || !recipe) {
-      return false;
+    if (!task) {
+      throw new Error('Task not found.');
     }
 
-    const success = task.turnIn(inventory, recipe);
-    if (success) {
-      this.checkAndRefresh();
+    const recipe = recipeList.getById(task.recipeId);
+    if (!recipe) {
+      throw new Error('Recipe not found for this task.');
     }
-    return success;
+
+    task.turnIn(inventory, recipe);
+    this.checkAndRefresh();
   }
 
   /** True if all current tasks are completed. */

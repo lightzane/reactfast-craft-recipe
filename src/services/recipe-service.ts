@@ -47,14 +47,17 @@ export const recipeService = {
     return recipeList.delete(id);
   },
 
-  /** Crafts a recipe: consumes its ingredients from the inventory, adds its output. */
-  async craft(id: string): Promise<boolean> {
+  /** Crafts a recipe: consumes its ingredients from the inventory, adds its output. Throws on failure. */
+  async craft(id: string): Promise<void> {
     if (apiConfig.isConnected()) {
       await http.post<void>(`/recipes/${id}/craft`, {});
-      return true;
+      return;
     }
     const recipe = recipeList.getById(id);
-    return recipe ? recipe.craft(inventory) : false;
+    if (!recipe) {
+      throw new Error('Recipe not found.');
+    }
+    recipe.craft(inventory);
   },
 
   /**
