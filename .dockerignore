@@ -1,0 +1,65 @@
+# Dependencies (installed inside Docker, never copied) — this project uses
+# pnpm only (see pnpm-lock.yaml).
+node_modules/
+.pnpm-store/
+pnpm-debug.log*
+
+# Vite build output (regenerated during `pnpm build`)
+dist/
+
+# Local development and editor files
+.git/
+.gitignore
+.gitattributes
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.log
+
+# Environment variables (only commit template files)
+.env
+.env*.local
+
+# Docker configuration files (not needed inside build context)
+Dockerfile*
+.dockerignore
+compose.yaml
+compose.yml
+docker-compose*.yaml
+docker-compose*.yml
+
+# Documentation
+*.md
+docs/
+
+# CI/CD configuration files
+.github/
+
+# Cache and temporary data
+.cache/
+.tmp/
+.temp/
+
+# TypeScript build metadata (tsc -b, per package.json's build script)
+*.tsbuildinfo
+
+# Sensitive files / misc editor config
+*.pem
+.editorconfig
+*.iml
+*.ipr
+*.iws
+
+# OS-specific junk
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+
+# Agent/assistant tool metadata (not app code, shouldn't ship in the image)
+.claude/
