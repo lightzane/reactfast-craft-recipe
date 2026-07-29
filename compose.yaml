@@ -1,0 +1,47 @@
+# Runs the frontend (nginx, reverse-proxying /api to the backend) and the
+# FastAPI backend together. Start with:
+#
+#     docker compose up --build
+#
+# Visit http://localhost/ — then in Settings, enter "/api" as the backend
+# URL to connect through nginx's reverse proxy (see nginx.conf for how
+# that routing works, and why FastAPI needs no /api prefix of its own).
+#
+# Every entry under `services:` becomes its own container. Compose also
+# automatically creates one shared network for all of them, so they can
+# reach each other by service name (e.g. "backend") as if it were a
+# hostname — that's how nginx's proxy_pass in nginx.conf can target
+# http://backend:80 without knowing any real IP address.
+services:
+  frontend:
+    # `build: .` — build this container from the Dockerfile in the current
+    # directory (the root Dockerfile, the nginx + Vite one), instead of
+    # pulling a pre-built image from somewhere like Docker Hub.
+    build: .
+
+    # `ports` PUBLISHES a port to your actual machine (the host), in
+    # "host:container" form. "80:80" means: requests to localhost:80 on
+    # your machine get forwarded to port 80 inside this container. Only
+    # services that need to be reachable from OUTSIDE Docker (like this
+    # one, since your browser isn't part of the Compose network) need this.
+    ports:
+      - '80:80'
+
+    # Don't start this container until `backend` has started. See the
+    # depends_on note below on what this does and doesn't guarantee.
+    depends_on:
+      - backend
+
+  backend: # service name becomes DNS hostname "backend" (nginx uses it as http://backend:80)
+    build: ./server
+
+    # No `ports` here on purpose — this container is never published to
+    # the host, only reachable from `frontend` over Compose's internal
+    # network, at the hostname "backend" (see nginx.conf's proxy_pass).
+    # Keeps just one port (frontend's 80) exposed to the outside world.
+    #
+    # `expose` (unlike `ports`) doesn't publish anything — Compose
+    # services can already reach each other on any port regardless. It's
+    # here purely as documentation: "this container listens on port 80."
+    expose:
+      - '80'

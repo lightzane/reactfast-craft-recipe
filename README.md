@@ -99,6 +99,25 @@ uv run fastapi dev
 
 Then point the app at it from Settings of your frontend localhost.
 
+## Docker
+
+Runs the frontend and backend together in containers, with nginx reverse-proxying API calls to
+the backend — no CORS setup needed.
+
+```bash
+docker compose up --build
+```
+
+> `--build` forces a fresh build every time
+
+Visit http://localhost/, then in Settings enter a backend URL to connect:
+
+- `/api` — routes through nginx's reverse proxy to the backend container. Same-origin, no CORS
+  setup needed. See `nginx.conf` and `compose.yaml` for how it's wired up.
+- A full URL (e.g. `http://localhost:80/api`) — connects directly to whatever server that URL
+  points to instead, bypassing the reverse proxy entirely. That server needs its own CORS
+  configuration for this to work, same as running the backend outside Docker.
+
 [React]: https://react.dev
 [FastAPI]: https://fastapi.tiangolo.com
 [shadcn/ui]: https://ui.shadcn.com
