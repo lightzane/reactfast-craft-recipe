@@ -133,32 +133,24 @@ export function seedData() {
 
   // --- Recipes: raw -> intermediate, matching real ACNH cooking recipes ---
   recipeList.create({
-    name: flour.name,
-    imageUrl: flour.imageUrl,
     ingredients: [new RecipeIngredient({ itemId: wheat.id, quantityRequired: 5 })],
     outputItemId: flour.id,
     outputQuantity: 10,
   });
 
   recipeList.create({
-    name: sugar.name,
-    imageUrl: sugar.imageUrl,
     ingredients: [new RecipeIngredient({ itemId: sugarcane.id, quantityRequired: 5 })],
     outputItemId: sugar.id,
     outputQuantity: 10,
   });
 
   recipeList.create({
-    name: wholeWheatFlour.name,
-    imageUrl: wholeWheatFlour.imageUrl,
     ingredients: [new RecipeIngredient({ itemId: wheat.id, quantityRequired: 5 })],
     outputItemId: wholeWheatFlour.id,
     outputQuantity: 10,
   });
 
   recipeList.create({
-    name: tomatoPuree.name,
-    imageUrl: tomatoPuree.imageUrl,
     ingredients: [new RecipeIngredient({ itemId: tomato.id, quantityRequired: 3 })],
     outputItemId: tomatoPuree.id,
     outputQuantity: 3,
@@ -166,8 +158,6 @@ export function seedData() {
 
   // --- Recipes: intermediate -> final dish, matching real ACNH cooking recipes ---
   recipeList.create({
-    name: carrotPotage.name,
-    imageUrl: carrotPotage.imageUrl,
     ingredients: [
       new RecipeIngredient({ itemId: flour.id, quantityRequired: 1 }),
       new RecipeIngredient({ itemId: carrot.id, quantityRequired: 2 }),
@@ -177,8 +167,6 @@ export function seedData() {
   });
 
   recipeList.create({
-    name: gnocchiDiPatate.name,
-    imageUrl: gnocchiDiPatate.imageUrl,
     ingredients: [
       new RecipeIngredient({ itemId: flour.id, quantityRequired: 2 }),
       new RecipeIngredient({ itemId: potato.id, quantityRequired: 3 }),
@@ -188,8 +176,6 @@ export function seedData() {
   });
 
   recipeList.create({
-    name: snackBread.name,
-    imageUrl: snackBread.imageUrl,
     ingredients: [
       new RecipeIngredient({ itemId: flour.id, quantityRequired: 3 }),
       new RecipeIngredient({ itemId: sugar.id, quantityRequired: 1 }),
@@ -199,16 +185,12 @@ export function seedData() {
   });
 
   recipeList.create({
-    name: organicBread.name,
-    imageUrl: organicBread.imageUrl,
     ingredients: [new RecipeIngredient({ itemId: wholeWheatFlour.id, quantityRequired: 3 })],
     outputItemId: organicBread.id,
     outputQuantity: 1,
   });
 
   recipeList.create({
-    name: pesceAllAcquaPazza.name,
-    imageUrl: pesceAllAcquaPazza.imageUrl,
     ingredients: [
       new RecipeIngredient({ itemId: redSnapper.id, quantityRequired: 1 }),
       new RecipeIngredient({ itemId: tomato.id, quantityRequired: 1 }),
@@ -219,8 +201,6 @@ export function seedData() {
   });
 
   recipeList.create({
-    name: grilledSeaBassWithHerbs.name,
-    imageUrl: grilledSeaBassWithHerbs.imageUrl,
     ingredients: [
       new RecipeIngredient({ itemId: seaBass.id, quantityRequired: 1 }),
       new RecipeIngredient({ itemId: clumpOfWeeds.id, quantityRequired: 5 }),
@@ -230,8 +210,6 @@ export function seedData() {
   });
 
   recipeList.create({
-    name: pancake.name,
-    imageUrl: pancake.imageUrl,
     ingredients: [
       new RecipeIngredient({ itemId: flour.id, quantityRequired: 2 }),
       new RecipeIngredient({ itemId: sugar.id, quantityRequired: 2 }),
@@ -241,16 +219,12 @@ export function seedData() {
   });
 
   recipeList.create({
-    name: cherryJam.name,
-    imageUrl: cherryJam.imageUrl,
     ingredients: [new RecipeIngredient({ itemId: cherry.id, quantityRequired: 3 })],
     outputItemId: cherryJam.id,
     outputQuantity: 1,
   });
 
   recipeList.create({
-    name: cherryPie.name,
-    imageUrl: cherryPie.imageUrl,
     ingredients: [
       new RecipeIngredient({ itemId: flour.id, quantityRequired: 3 }),
       new RecipeIngredient({ itemId: sugar.id, quantityRequired: 2 }),
@@ -261,8 +235,6 @@ export function seedData() {
   });
 
   recipeList.create({
-    name: cherryTart.name,
-    imageUrl: cherryTart.imageUrl,
     ingredients: [
       new RecipeIngredient({ itemId: flour.id, quantityRequired: 1 }),
       new RecipeIngredient({ itemId: sugar.id, quantityRequired: 1 }),
@@ -273,8 +245,6 @@ export function seedData() {
   });
 
   recipeList.create({
-    name: peachPie.name,
-    imageUrl: peachPie.imageUrl,
     ingredients: [
       new RecipeIngredient({ itemId: flour.id, quantityRequired: 3 }),
       new RecipeIngredient({ itemId: sugar.id, quantityRequired: 2 }),
@@ -285,8 +255,6 @@ export function seedData() {
   });
 
   recipeList.create({
-    name: peachTart.name,
-    imageUrl: peachTart.imageUrl,
     ingredients: [
       new RecipeIngredient({ itemId: flour.id, quantityRequired: 1 }),
       new RecipeIngredient({ itemId: sugar.id, quantityRequired: 1 }),

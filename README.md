@@ -54,8 +54,6 @@ erDiagram
 
     RECIPE {
         string id PK
-        string name
-        string image_url
         string output_item_id FK
         int output_quantity
     }

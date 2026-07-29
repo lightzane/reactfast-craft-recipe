@@ -27,22 +27,16 @@ export class RecipeIngredient {
  */
 export class Recipe {
   id: string;
-  name: string;
-  imageUrl: string;
   ingredients: RecipeIngredient[];
   outputItemId: string;
   outputQuantity: number;
 
   constructor(data: {
-    name: string;
-    imageUrl: string;
     ingredients: RecipeIngredient[];
     outputItemId: string;
     outputQuantity: number;
   }) {
     this.id = crypto.randomUUID();
-    this.name = data.name;
-    this.imageUrl = data.imageUrl;
     this.ingredients = data.ingredients;
     this.outputItemId = data.outputItemId;
     this.outputQuantity = data.outputQuantity;
@@ -83,10 +77,10 @@ export class Recipe {
    */
   craft(inventory: Inventory): void {
     if (!this.canCraft(inventory)) {
-      throw new Error(`Not enough ingredients to craft ${this.name}.`);
+      throw new Error('Not enough ingredients to craft this recipe.');
     }
     if (!this.hasRoomToCraft(inventory)) {
-      throw new Error(`Inventory is full — no room to craft ${this.name}.`);
+      throw new Error('Inventory is full — no room to craft this recipe.');
     }
     this.applyCraft(inventory);
   }

@@ -9,16 +9,12 @@ router = APIRouter(prefix="/recipes", tags=["recipes"])
 
 
 class CreateRecipeRequest(CamelModel):
-    name: str
-    image_url: str
     ingredients: list[RecipeIngredient]
     output_item_id: str
     output_quantity: int
 
 
 class UpdateRecipeRequest(CamelModel):
-    name: str | None = None
-    image_url: str | None = None
     ingredients: list[RecipeIngredient] | None = None
     output_item_id: str | None = None
     output_quantity: int | None = None
@@ -49,8 +45,6 @@ def get_recipe(recipe_id: str):
 @router.post("", response_model=Recipe)
 def create_recipe(body: CreateRecipeRequest):
     return recipe_list.create(
-        name=body.name,
-        image_url=body.image_url,
         ingredients=body.ingredients,
         output_item_id=body.output_item_id,
         output_quantity=body.output_quantity,

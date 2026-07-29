@@ -47,6 +47,11 @@ export default function Recipes() {
     loadData();
   }, []);
 
+  /** A Recipe has no name/image of its own — both belong to the item it produces. */
+  function getOutputItem(recipe: Recipe): Item | undefined {
+    return items.find((item) => item.id === recipe.outputItemId);
+  }
+
   if (loading) {
     return <div className="p-4">Loading...</div>;
   }
@@ -71,10 +76,11 @@ export default function Recipes() {
   }
 
   const filteredRecipes = recipes.filter((recipe) =>
-    recipe.name.toLowerCase().includes(search.trim().toLowerCase())
+    (getOutputItem(recipe)?.name ?? '').toLowerCase().includes(search.trim().toLowerCase())
   );
 
   const selectedRecipe = recipes.find((recipe) => recipe.id === selectedRecipeId) ?? null;
+  const selectedOutputItem = selectedRecipe ? getOutputItem(selectedRecipe) : undefined;
 
   return (
     <div className="p-4">
@@ -92,24 +98,30 @@ export default function Recipes() {
         <p className="text-muted-foreground text-sm">No recipes match “{search}”.</p>
       ) : (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-2">
-          {filteredRecipes.map((recipe) => (
-            <Tooltip key={recipe.id}>
-              <TooltipTrigger asChild>
-                <button
-                  onClick={() => setSelectedRecipeId(recipe.id)}
-                  aria-label={recipe.name}
-                  className="bg-card hover:border-primary flex aspect-square items-center justify-center rounded-lg border p-2 transition-colors"
-                >
-                  <img
-                    src={recipe.imageUrl}
-                    alt={recipe.name}
-                    className="h-full w-full object-contain"
-                  />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent>{recipe.name}</TooltipContent>
-            </Tooltip>
-          ))}
+          {filteredRecipes.map((recipe) => {
+            const outputItem = getOutputItem(recipe);
+            const name = outputItem?.name ?? 'Unknown item';
+            return (
+              <Tooltip key={recipe.id}>
+                <TooltipTrigger asChild>
+                  <button
+                    onClick={() => setSelectedRecipeId(recipe.id)}
+                    aria-label={name}
+                    className="bg-card hover:border-primary flex aspect-square items-center justify-center rounded-lg border p-2 transition-colors"
+                  >
+                    {outputItem && (
+                      <img
+                        src={outputItem.imageUrl}
+                        alt={name}
+                        className="h-full w-full object-contain"
+                      />
+                    )}
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>{name}</TooltipContent>
+              </Tooltip>
+            );
+          })}
         </div>
       )}
 
@@ -121,16 +133,18 @@ export default function Recipes() {
           {selectedRecipe && (
             <>
               <DialogHeader>
-                <DialogTitle>{selectedRecipe.name}</DialogTitle>
+                <DialogTitle>{selectedOutputItem?.name ?? 'Unknown item'}</DialogTitle>
                 <DialogDescription>
                   Produces {selectedRecipe.outputQuantity} per craft
                 </DialogDescription>
               </DialogHeader>
-              <img
-                src={selectedRecipe.imageUrl}
-                alt={selectedRecipe.name}
-                className="mx-auto h-32 w-32 object-contain"
-              />
+              {selectedOutputItem && (
+                <img
+                  src={selectedOutputItem.imageUrl}
+                  alt={selectedOutputItem.name}
+                  className="mx-auto h-32 w-32 object-contain"
+                />
+              )}
               <ul className="flex flex-col gap-1 text-sm">
                 {selectedRecipe.ingredients.map((ingredient) => {
                   const item = items.find((i) => i.id === ingredient.itemId);

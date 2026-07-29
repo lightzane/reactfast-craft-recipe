@@ -118,8 +118,6 @@ export function AddRecipeDialog({ items, onCreated }: AddRecipeDialogProps) {
 
       if (!isRawMaterial) {
         await recipeService.create({
-          name: name.trim(),
-          imageUrl: imageUrl.trim(),
           outputItemId: newItem.id,
           outputQuantity,
           ingredients: validIngredients.map(

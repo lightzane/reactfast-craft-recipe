@@ -20,8 +20,6 @@ export const recipeService = {
   },
 
   async create(data: {
-    name: string;
-    imageUrl: string;
     ingredients: RecipeIngredient[];
     outputItemId: string;
     outputQuantity: number;

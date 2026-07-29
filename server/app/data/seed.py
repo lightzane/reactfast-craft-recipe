@@ -134,32 +134,24 @@ def seed_data() -> None:
 
     # --- Recipes: raw -> intermediate (4), matching real ACNH cooking recipes ---
     recipe_list.create(
-        name=flour.name,
-        image_url=flour.image_url,
         ingredients=[RecipeIngredient(item_id=wheat.id, quantity_required=5)],
         output_item_id=flour.id,
         output_quantity=10,
     )
 
     recipe_list.create(
-        name=sugar.name,
-        image_url=sugar.image_url,
         ingredients=[RecipeIngredient(item_id=sugarcane.id, quantity_required=5)],
         output_item_id=sugar.id,
         output_quantity=10,
     )
 
     recipe_list.create(
-        name=whole_wheat_flour.name,
-        image_url=whole_wheat_flour.image_url,
         ingredients=[RecipeIngredient(item_id=wheat.id, quantity_required=5)],
         output_item_id=whole_wheat_flour.id,
         output_quantity=10,
     )
 
     recipe_list.create(
-        name=tomato_puree.name,
-        image_url=tomato_puree.image_url,
         ingredients=[RecipeIngredient(item_id=tomato.id, quantity_required=3)],
         output_item_id=tomato_puree.id,
         output_quantity=3,
@@ -167,8 +159,6 @@ def seed_data() -> None:
 
     # --- Recipes: intermediate -> final dish, matching real ACNH cooking recipes ---
     recipe_list.create(
-        name=carrot_potage.name,
-        image_url=carrot_potage.image_url,
         ingredients=[
             RecipeIngredient(item_id=flour.id, quantity_required=1),
             RecipeIngredient(item_id=carrot.id, quantity_required=2),
@@ -178,8 +168,6 @@ def seed_data() -> None:
     )
 
     recipe_list.create(
-        name=gnocchi_di_patate.name,
-        image_url=gnocchi_di_patate.image_url,
         ingredients=[
             RecipeIngredient(item_id=flour.id, quantity_required=2),
             RecipeIngredient(item_id=potato.id, quantity_required=3),
@@ -189,8 +177,6 @@ def seed_data() -> None:
     )
 
     recipe_list.create(
-        name=snack_bread.name,
-        image_url=snack_bread.image_url,
         ingredients=[
             RecipeIngredient(item_id=flour.id, quantity_required=3),
             RecipeIngredient(item_id=sugar.id, quantity_required=1),
@@ -200,8 +186,6 @@ def seed_data() -> None:
     )
 
     recipe_list.create(
-        name=organic_bread.name,
-        image_url=organic_bread.image_url,
         ingredients=[
             RecipeIngredient(item_id=whole_wheat_flour.id, quantity_required=3)
         ],
@@ -210,8 +194,6 @@ def seed_data() -> None:
     )
 
     recipe_list.create(
-        name=pesceAllAcquaPazza.name,
-        image_url=pesceAllAcquaPazza.image_url,
         ingredients=[
             RecipeIngredient(item_id=red_snapper.id, quantity_required=1),
             RecipeIngredient(item_id=tomato.id, quantity_required=1),
@@ -222,8 +204,6 @@ def seed_data() -> None:
     )
 
     recipe_list.create(
-        name=grilled_sea_bass_with_herbs.name,
-        image_url=grilled_sea_bass_with_herbs.image_url,
         ingredients=[
             RecipeIngredient(item_id=sea_bass.id, quantity_required=1),
             RecipeIngredient(item_id=clump_of_weeds.id, quantity_required=5),
@@ -233,8 +213,6 @@ def seed_data() -> None:
     )
 
     recipe_list.create(
-        name=pancake.name,
-        image_url=pancake.image_url,
         ingredients=[
             RecipeIngredient(item_id=flour.id, quantity_required=2),
             RecipeIngredient(item_id=sugar.id, quantity_required=2),
@@ -244,16 +222,12 @@ def seed_data() -> None:
     )
 
     recipe_list.create(
-        name=cherry_jam.name,
-        image_url=cherry_jam.image_url,
         ingredients=[RecipeIngredient(itemId=cherry.id, quantityRequired=3)],
         output_item_id=cherry_jam.id,
         output_quantity=1,
     )
 
     recipe_list.create(
-        name=cherry_pie.name,
-        image_url=cherry_pie.image_url,
         ingredients=[
             RecipeIngredient(itemId=flour.id, quantityRequired=3),
             RecipeIngredient(itemId=sugar.id, quantityRequired=2),
@@ -264,8 +238,6 @@ def seed_data() -> None:
     )
 
     recipe_list.create(
-        name=cherry_tart.name,
-        image_url=cherry_tart.image_url,
         ingredients=[
             RecipeIngredient(itemId=flour.id, quantityRequired=1),
             RecipeIngredient(itemId=sugar.id, quantityRequired=1),
@@ -276,8 +248,6 @@ def seed_data() -> None:
     )
 
     recipe_list.create(
-        name=peach_pie.name,
-        image_url=peach_pie.image_url,
         ingredients=[
             RecipeIngredient(itemId=flour.id, quantityRequired=3),
             RecipeIngredient(itemId=sugar.id, quantityRequired=2),
@@ -288,8 +258,6 @@ def seed_data() -> None:
     )
 
     recipe_list.create(
-        name=peach_tart.name,
-        image_url=peach_tart.image_url,
         ingredients=[
             RecipeIngredient(itemId=flour.id, quantityRequired=1),
             RecipeIngredient(itemId=sugar.id, quantityRequired=1),

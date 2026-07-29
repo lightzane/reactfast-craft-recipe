@@ -27,8 +27,6 @@ class Recipe(CamelModel):
     """
 
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    name: str
-    image_url: str
     ingredients: list[RecipeIngredient]
     output_item_id: str
     output_quantity: int
@@ -65,9 +63,9 @@ class Recipe(CamelModel):
         message, so the failure reads the same way locally or remotely.
         """
         if not self.can_craft(inventory):
-            raise ValueError(f"Not enough ingredients to craft {self.name}.")
+            raise ValueError("Not enough ingredients to craft this recipe.")
         if not self.has_room_to_craft(inventory):
-            raise ValueError(f"Inventory is full — no room to craft {self.name}.")
+            raise ValueError("Inventory is full — no room to craft this recipe.")
         self._apply_craft(inventory)
 
     def max_craftable(self, inventory: Inventory) -> int:

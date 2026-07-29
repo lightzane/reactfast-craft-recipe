@@ -25,8 +25,6 @@ export class RecipeList {
 
   /** Creates a new recipe (id is auto-generated inside the Recipe constructor) and adds it to the list. */
   create(data: {
-    name: string;
-    imageUrl: string;
     ingredients: RecipeIngredient[];
     outputItemId: string;
     outputQuantity: number;

@@ -22,16 +22,12 @@ class RecipeList:
 
     def create(
         self,
-        name: str,
-        image_url: str,
         ingredients: list[RecipeIngredient],
         output_item_id: str,
         output_quantity: int,
     ) -> Recipe:
         """Creates a new recipe (id is auto-generated) and adds it to the list."""
         recipe = Recipe(
-            name=name,
-            image_url=image_url,
             ingredients=ingredients,
             output_item_id=output_item_id,
             output_quantity=output_quantity,
