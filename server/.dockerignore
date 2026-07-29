@@ -1,0 +1,26 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environment — the image installs its own dependencies fresh
+.venv
+
+# uv-specific files — the Dockerfile installs via pip + requirements.txt, not uv
+uv.lock
+pyproject.toml
+.python-version
+
+# Version control / editor / OS cruft
+.git
+.gitignore
+.dockerignore
+.vscode
+.idea
+.DS_Store
+
+# Docs — not needed inside the image
+README.md
