@@ -76,6 +76,7 @@ EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]
 
 
+# ===== Building an image and running it manually =====
 # docker builder -t test-craft .
 # docker run --rm -it -p 80:80 test-craft
 # ctrl + c

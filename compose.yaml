@@ -35,6 +35,15 @@ services:
   backend: # service name becomes DNS hostname "backend" (nginx uses it as http://backend:80)
     build: ./server
 
+    # Tells FastAPI it's being served behind nginx's /api prefix (which
+    # gets stripped before requests reach here — see nginx.conf), so it
+    # generates correct /docs and /redoc links instead of broken ones.
+    # Read by server/entrypoint.sh; defaults to empty (no prefix) when
+    # this isn't set, e.g. for the standalone `docker run` usage in
+    # server/Dockerfile's own comments.
+    environment:
+      - ROOT_PATH=/api
+
     # No `ports` here on purpose — this container is never published to
     # the host, only reachable from `frontend` over Compose's internal
     # network, at the hostname "backend" (see nginx.conf's proxy_pass).
