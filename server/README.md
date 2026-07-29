@@ -1,5 +1,17 @@
 #
 
+Reference: https://docs.astral.sh/uv/
+
+## macOS
+
+```bash
+brew install uv
+
+uv python list
+uv python install 3.14
+python3.14 --version
+```
+
 ```bash
 uv init
 uv add "fastapi[standard-no-fastapi-cloud-cli]"
@@ -9,7 +21,7 @@ uv add "fastapi[standard-no-fastapi-cloud-cli]"
 
 ```bash
 # dev
-uv export --format requirements-txt --output-file requirements.txt
+uv export --format requirements-txt --no-hashes --output-file requirements.txt
 
 # prod
 uv export --format requirements-txt --no-dev --no-emit-project --no-hashes --output-file requirements.txt

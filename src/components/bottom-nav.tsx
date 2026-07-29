@@ -21,7 +21,7 @@ export function BottomNav() {
             to={item.url}
             className={cn(
               'flex flex-1 flex-col items-center gap-0.5 py-2 text-xs',
-              active ? 'text-primary' : 'text-muted-foreground'
+              active ? 'text-primary dark:text-sidebar-primary' : 'text-muted-foreground'
             )}
           >
             <item.icon className="size-5" />
