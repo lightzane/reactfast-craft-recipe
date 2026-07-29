@@ -1,5 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { DialogFooter } from '@/components/ui/dialog';
+import { GainBadge } from '@/components/gain-badge';
+import { SuccessLabel } from '@/components/success-label';
 import { getCraftBlockReason, type Craftability } from '@/lib/craftability';
 import { cn } from '@/lib/utils';
 import { type Item } from '@/models/item';
@@ -15,6 +17,10 @@ type CraftPanelProps = {
   onCraftMax: () => void;
   /** When provided, ingredient rows become clickable shortcuts to that item. */
   onSelectItem?: (itemId: string) => void;
+  /** Briefly hides both Craft/Craft Max buttons behind a single success checkmark. */
+  justCrafted?: boolean;
+  /** Floats up next to "You have X" right after a successful craft. */
+  gain?: { id: number; amount: number } | null;
 };
 
 /**
@@ -31,6 +37,8 @@ export function CraftPanel({
   onCraftOnce,
   onCraftMax,
   onSelectItem,
+  justCrafted,
+  gain,
 }: CraftPanelProps) {
   function getItem(itemId: string): Item | undefined {
     return items.find((item) => item.id === itemId);
@@ -89,20 +97,27 @@ export function CraftPanel({
       </ul>
       {blockReason && <p className="text-destructive text-sm">{blockReason}</p>}
       <DialogFooter className="items-center sm:justify-between">
-        <span className="text-muted-foreground text-sm">
+        <span className="text-muted-foreground relative text-sm">
           You have {quantities[recipe.outputItemId] ?? 0}
+          {gain && <GainBadge key={gain.id} amount={gain.amount} />}
         </span>
         <div className="flex gap-2">
-          <Button
-            variant="outline"
-            disabled={blockReason !== null || crafting}
-            onClick={onCraftMax}
-          >
-            Craft Max (×{craftability?.maxCraftable ?? 0})
-          </Button>
-          <Button disabled={blockReason !== null || crafting} onClick={onCraftOnce}>
-            Craft
-          </Button>
+          {justCrafted ? (
+            <SuccessLabel />
+          ) : (
+            <>
+              <Button
+                variant="outline"
+                disabled={blockReason !== null || crafting}
+                onClick={onCraftMax}
+              >
+                Craft Max (×{craftability?.maxCraftable ?? 0})
+              </Button>
+              <Button disabled={blockReason !== null || crafting} onClick={onCraftOnce}>
+                Craft
+              </Button>
+            </>
+          )}
         </div>
       </DialogFooter>
     </>

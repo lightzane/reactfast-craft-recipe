@@ -1,9 +1,11 @@
 import { LucideArrowLeft } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { CraftPanel } from '@/components/craft-panel';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorDialog } from '@/components/error-dialog';
+import { GainBadge } from '@/components/gain-badge';
+import { SuccessLabel } from '@/components/success-label';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -28,6 +30,12 @@ import { recipeService } from '@/services/recipe-service';
 
 type Section = { title: string; items: Item[] };
 
+// How long the success label + floating "+N" stay up after a Grow/Craft
+// action succeeds. Matches GainBadge's own delay-500 + duration-1000.
+const SUCCESS_FEEDBACK_MS = 1500;
+
+type SuccessKind = 'grow' | 'craftOnce' | 'craftMax';
+
 export default function Home() {
   const [items, setItems] = useState<Item[]>([]);
   const [recipes, setRecipes] = useState<Recipe[]>([]);
@@ -42,6 +50,11 @@ export default function Home() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [craftability, setCraftability] = useState<Craftability | undefined>(undefined);
   const [crafting, setCrafting] = useState(false);
+  const [justSucceeded, setJustSucceeded] = useState<SuccessKind | null>(null);
+  // `id` forces GainBadge to remount (and replay its animation) even if the
+  // same amount fires twice in a row before the first one finishes fading.
+  const [gain, setGain] = useState<{ id: number; amount: number } | null>(null);
+  const successTimeouts = useRef<number[]>([]);
 
   const selectedItem = items.find((item) => item.id === selectedItemId) ?? null;
   // A non-raw item is craftable if some recipe produces it — Home shows the
@@ -87,7 +100,34 @@ export default function Home() {
     recipeService.getCraftability(selectedRecipe.id).then(setCraftability);
   }, [selectedRecipe]);
 
+  useEffect(() => {
+    return () => successTimeouts.current.forEach((id) => window.clearTimeout(id));
+  }, []);
+
+  function clearSuccessFeedback() {
+    successTimeouts.current.forEach((id) => window.clearTimeout(id));
+    successTimeouts.current = [];
+    setJustSucceeded(null);
+    setGain(null);
+  }
+
+  function triggerSuccess(kind: SuccessKind, amount: number) {
+    successTimeouts.current.forEach((id) => window.clearTimeout(id));
+    successTimeouts.current = [];
+
+    setJustSucceeded(kind);
+    setGain({ id: Date.now(), amount });
+
+    successTimeouts.current.push(
+      window.setTimeout(() => {
+        setJustSucceeded(null);
+        setGain(null);
+      }, SUCCESS_FEEDBACK_MS)
+    );
+  }
+
   function handleSelectItem(itemId: string) {
+    clearSuccessFeedback();
     if (selectedItemId) {
       setItemTrail((prev) => [...prev, selectedItemId]);
     }
@@ -97,6 +137,7 @@ export default function Home() {
   function handleBack() {
     const previous = itemTrail[itemTrail.length - 1];
     if (previous === undefined) return;
+    clearSuccessFeedback();
     setItemTrail((prev) => prev.slice(0, -1));
     setSelectedItemId(previous);
   }
@@ -105,6 +146,7 @@ export default function Home() {
     try {
       await inventoryService.grow(itemId, growAmount);
       await refreshQuantities();
+      triggerSuccess('grow', growAmount);
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : 'Failed to grow item.');
     }
@@ -117,6 +159,7 @@ export default function Home() {
       await recipeService.craft(selectedRecipe.id);
       await refreshQuantities();
       setCraftability(await recipeService.getCraftability(selectedRecipe.id));
+      triggerSuccess('craftOnce', selectedRecipe.outputQuantity);
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : 'Failed to craft.');
     }
@@ -127,12 +170,17 @@ export default function Home() {
     if (!selectedRecipe) return;
     setCrafting(true);
     const times = craftability?.maxCraftable ?? 0;
+    let crafted = 0;
     try {
       for (let i = 0; i < times; i++) {
         await recipeService.craft(selectedRecipe.id);
+        crafted++;
       }
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : 'Failed to craft.');
+    }
+    if (crafted > 0) {
+      triggerSuccess('craftMax', crafted * selectedRecipe.outputQuantity);
     }
     await refreshQuantities();
     setCraftability(await recipeService.getCraftability(selectedRecipe.id));
@@ -219,6 +267,7 @@ export default function Home() {
                     <TooltipTrigger asChild>
                       <button
                         onClick={() => {
+                          clearSuccessFeedback();
                           setItemTrail([]);
                           setSelectedItemId(item.id);
                         }}
@@ -251,6 +300,7 @@ export default function Home() {
         open={selectedItem !== null}
         onOpenChange={(open) => {
           if (!open) {
+            clearSuccessFeedback();
             setSelectedItemId(null);
             setItemTrail([]);
           }
@@ -269,9 +319,16 @@ export default function Home() {
                   <DialogTitle>{selectedItem.name}</DialogTitle>
                 </div>
                 <DialogDescription>
-                  {selectedRecipe
-                    ? `Produces ${selectedRecipe.outputQuantity} per craft`
-                    : `You have ${quantities[selectedItem.id] ?? 0}.`}
+                  {selectedRecipe ? (
+                    `Produces ${selectedRecipe.outputQuantity} per craft`
+                  ) : (
+                    <span className="relative">
+                      You have {quantities[selectedItem.id] ?? 0}.
+                      {justSucceeded === 'grow' && gain && (
+                        <GainBadge key={gain.id} amount={gain.amount} />
+                      )}
+                    </span>
+                  )}
                 </DialogDescription>
               </DialogHeader>
               <img
@@ -281,9 +338,13 @@ export default function Home() {
               />
               {selectedItem.growAmount != null && (
                 <DialogFooter>
-                  <Button onClick={() => handleGrow(selectedItem.id, selectedItem.growAmount!)}>
-                    Grow (+{selectedItem.growAmount})
-                  </Button>
+                  {justSucceeded === 'grow' ? (
+                    <SuccessLabel />
+                  ) : (
+                    <Button onClick={() => handleGrow(selectedItem.id, selectedItem.growAmount!)}>
+                      Grow (+{selectedItem.growAmount})
+                    </Button>
+                  )}
                 </DialogFooter>
               )}
               {selectedItem.growAmount == null && selectedRecipe && (
@@ -296,6 +357,8 @@ export default function Home() {
                   onCraftOnce={handleCraftOnce}
                   onCraftMax={handleCraftMax}
                   onSelectItem={handleSelectItem}
+                  justCrafted={justSucceeded === 'craftOnce' || justSucceeded === 'craftMax'}
+                  gain={justSucceeded === 'craftOnce' || justSucceeded === 'craftMax' ? gain : null}
                 />
               )}
             </>
