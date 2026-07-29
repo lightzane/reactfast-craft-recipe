@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react';
 
 import { AddRecipeDialog } from '@/components/add-recipe-dialog';
-import { CraftPanel } from '@/components/craft-panel';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorDialog } from '@/components/error-dialog';
-import { Badge } from '@/components/ui/badge';
 import {
   Dialog,
   DialogContent,
@@ -14,54 +12,30 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { getCraftBlockReason, type Craftability } from '@/lib/craftability';
-import { cn } from '@/lib/utils';
 import { type Item } from '@/models/item';
 import { type Recipe } from '@/models/recipe';
 import { ROUTE_NAMES } from '@/router/constants';
-import { inventoryService } from '@/services/inventory-service';
 import { itemService } from '@/services/item-service';
 import { recipeService } from '@/services/recipe-service';
 
 export default function Recipes() {
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [items, setItems] = useState<Item[]>([]);
-  const [quantities, setQuantities] = useState<Record<string, number>>({});
-  // Whether/how much each recipe can be crafted right now — comes from
-  // recipeService.getCraftability(), which mirrors Recipe.getCraftability()
-  // so this logic is never re-derived here.
-  const [craftability, setCraftability] = useState<Record<string, Craftability>>({});
   const [loading, setLoading] = useState(true);
   const [selectedRecipeId, setSelectedRecipeId] = useState<string | null>(null);
-  const [crafting, setCrafting] = useState(false);
   const [search, setSearch] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  async function refreshQuantities() {
-    const entries = await inventoryService.getAll();
-    setQuantities(Object.fromEntries(entries.map((entry) => [entry.itemId, entry.quantity])));
-  }
-
-  async function refreshCraftability(recipeList: Recipe[]) {
-    const entries = await Promise.all(
-      recipeList.map(async (r) => [r.id, await recipeService.getCraftability(r.id)] as const)
-    );
-    setCraftability(Object.fromEntries(entries));
-  }
 
   async function loadData() {
     setLoading(true);
     try {
-      const [allRecipes, allItems, entries] = await Promise.all([
+      const [allRecipes, allItems] = await Promise.all([
         recipeService.getAll(),
         itemService.getAll(),
-        inventoryService.getAll(),
       ]);
 
       setRecipes(allRecipes);
       setItems(allItems);
-      setQuantities(Object.fromEntries(entries.map((entry) => [entry.itemId, entry.quantity])));
-      await refreshCraftability(allRecipes);
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : 'Failed to load recipes.');
     } finally {
@@ -72,33 +46,6 @@ export default function Recipes() {
   useEffect(() => {
     loadData();
   }, []);
-
-  async function handleCraftOnce(recipe: Recipe) {
-    setCrafting(true);
-    try {
-      await recipeService.craft(recipe.id);
-      await refreshQuantities();
-      await refreshCraftability(recipes);
-    } catch (err) {
-      setErrorMessage(err instanceof Error ? err.message : 'Failed to craft.');
-    }
-    setCrafting(false);
-  }
-
-  async function handleCraftMax(recipe: Recipe) {
-    setCrafting(true);
-    const times = craftability[recipe.id]?.maxCraftable ?? 0;
-    try {
-      for (let i = 0; i < times; i++) {
-        await recipeService.craft(recipe.id);
-      }
-    } catch (err) {
-      setErrorMessage(err instanceof Error ? err.message : 'Failed to craft.');
-    }
-    await refreshQuantities();
-    await refreshCraftability(recipes);
-    setCrafting(false);
-  }
 
   if (loading) {
     return <div className="p-4">Loading...</div>;
@@ -145,34 +92,24 @@ export default function Recipes() {
         <p className="text-muted-foreground text-sm">No recipes match “{search}”.</p>
       ) : (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-2">
-          {filteredRecipes.map((recipe) => {
-            const blocked = getCraftBlockReason(craftability[recipe.id]) !== null;
-            const owned = quantities[recipe.outputItemId] ?? 0;
-            return (
-              <Tooltip key={recipe.id}>
-                <TooltipTrigger asChild>
-                  <button
-                    onClick={() => setSelectedRecipeId(recipe.id)}
-                    aria-label={recipe.name}
-                    className={cn(
-                      'bg-card hover:border-primary relative flex aspect-square items-center justify-center rounded-lg border p-2 transition-colors',
-                      blocked && 'opacity-40 grayscale'
-                    )}
-                  >
-                    <img
-                      src={recipe.imageUrl}
-                      alt={recipe.name}
-                      className="h-full w-full object-contain"
-                    />
-                    <Badge variant="default" className="absolute right-1 bottom-1">
-                      {owned}
-                    </Badge>
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent>{recipe.name}</TooltipContent>
-              </Tooltip>
-            );
-          })}
+          {filteredRecipes.map((recipe) => (
+            <Tooltip key={recipe.id}>
+              <TooltipTrigger asChild>
+                <button
+                  onClick={() => setSelectedRecipeId(recipe.id)}
+                  aria-label={recipe.name}
+                  className="bg-card hover:border-primary flex aspect-square items-center justify-center rounded-lg border p-2 transition-colors"
+                >
+                  <img
+                    src={recipe.imageUrl}
+                    alt={recipe.name}
+                    className="h-full w-full object-contain"
+                  />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>{recipe.name}</TooltipContent>
+            </Tooltip>
+          ))}
         </div>
       )}
 
@@ -194,15 +131,29 @@ export default function Recipes() {
                 alt={selectedRecipe.name}
                 className="mx-auto h-32 w-32 object-contain"
               />
-              <CraftPanel
-                recipe={selectedRecipe}
-                items={items}
-                quantities={quantities}
-                craftability={craftability[selectedRecipe.id]}
-                crafting={crafting}
-                onCraftOnce={() => handleCraftOnce(selectedRecipe)}
-                onCraftMax={() => handleCraftMax(selectedRecipe)}
-              />
+              <ul className="flex flex-col gap-1 text-sm">
+                {selectedRecipe.ingredients.map((ingredient) => {
+                  const item = items.find((i) => i.id === ingredient.itemId);
+                  return (
+                    <li
+                      key={ingredient.itemId}
+                      className="bg-muted/50 flex items-center gap-2 rounded-md px-2 py-1.5"
+                    >
+                      {item && (
+                        <img
+                          src={item.imageUrl}
+                          alt=""
+                          className="h-6 w-6 shrink-0 object-contain"
+                        />
+                      )}
+                      <span className="flex-1 truncate">{item?.name ?? 'Unknown item'}</span>
+                      <span className="text-muted-foreground shrink-0 font-medium">
+                        ×{ingredient.quantityRequired}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
             </>
           )}
         </DialogContent>
