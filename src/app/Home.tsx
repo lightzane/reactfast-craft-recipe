@@ -326,7 +326,7 @@ export default function Home() {
                 <div className="flex items-center gap-1">
                   {itemTrail.length > 0 && (
                     <Button variant="ghost" size="icon-sm" aria-label="Back" onClick={handleBack}>
-                      <LucideArrowLeft />
+                      <LucideArrowLeft strokeWidth="3.5" />
                     </Button>
                   )}
                   <DialogTitle>{selectedItem.name}</DialogTitle>
