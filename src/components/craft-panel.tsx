@@ -45,6 +45,12 @@ export function CraftPanel({
   }
 
   const blockReason = getCraftBlockReason(craftability);
+  const blocked = blockReason !== null;
+  // "missing-ingredients" isn't shown as text — the ingredient rows below
+  // already turn red for exactly what's short; a message here would just
+  // repeat that. "inventory-full" has nothing else conveying it, so it gets one.
+  const blockMessage =
+    blockReason === 'inventory-full' ? 'Inventory is full — free up space first.' : null;
 
   return (
     <>
@@ -95,7 +101,7 @@ export function CraftPanel({
           );
         })}
       </ul>
-      {blockReason && <p className="text-destructive text-sm">{blockReason}</p>}
+      {blockMessage && <p className="text-destructive text-sm">{blockMessage}</p>}
       <DialogFooter className="items-center sm:justify-between">
         <span className="text-muted-foreground relative text-sm">
           You have {quantities[recipe.outputItemId] ?? 0}
@@ -106,14 +112,10 @@ export function CraftPanel({
             <SuccessLabel />
           ) : (
             <>
-              <Button
-                variant="outline"
-                disabled={blockReason !== null || crafting}
-                onClick={onCraftMax}
-              >
+              <Button variant="outline" disabled={blocked || crafting} onClick={onCraftMax}>
                 Craft Max (×{craftability?.maxCraftable ?? 0})
               </Button>
-              <Button disabled={blockReason !== null || crafting} onClick={onCraftOnce}>
+              <Button disabled={blocked || crafting} onClick={onCraftOnce}>
                 Craft
               </Button>
             </>

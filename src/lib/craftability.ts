@@ -1,8 +1,14 @@
 export type Craftability = { hasIngredients: boolean; maxCraftable: number };
 
-/** Why a recipe can't be crafted right now, or null if it can — shared by grid dimming and the craft panel. */
-export function getCraftBlockReason(info: Craftability | undefined): string | null {
-  if (!info || !info.hasIngredients) return 'Missing ingredients.';
-  if (info.maxCraftable === 0) return 'Inventory is full — free up space first.';
+export type CraftBlockReason = 'missing-ingredients' | 'inventory-full' | null;
+
+/**
+ * Why crafting is blocked right now, or null if it isn't. Each cause is its
+ * own named reason — not collapsed into a single boolean or an opaque
+ * string — so callers can decide per-reason how (or whether) to surface it.
+ */
+export function getCraftBlockReason(info: Craftability | undefined): CraftBlockReason {
+  if (!info || !info.hasIngredients) return 'missing-ingredients';
+  if (info.maxCraftable === 0) return 'inventory-full';
   return null;
 }
