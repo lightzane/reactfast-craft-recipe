@@ -209,6 +209,18 @@ export default function Home() {
   // otherwise it's either a raw material (growable) or a finished good.
   const ingredientItemIds = new Set(recipes.flatMap((r) => r.ingredients.map((i) => i.itemId)));
 
+  // Whether a recipe exists for this item AND every ingredient it needs is
+  // already in stock — computed from data already loaded above, no extra
+  // fetch. Used to tell "you're missing ingredients" (grayscale) apart from
+  // "you have what you need, just go craft it" (dim only) for an empty tile.
+  function canCraftItem(itemId: string): boolean {
+    const recipe = recipes.find((r) => r.outputItemId === itemId);
+    if (!recipe) return false;
+    return recipe.ingredients.every(
+      (ingredient) => (quantities[ingredient.itemId] ?? 0) >= ingredient.quantityRequired
+    );
+  }
+
   const filteredItems = items.filter((item) =>
     item.name.toLowerCase().includes(search.trim().toLowerCase())
   );
@@ -274,7 +286,8 @@ export default function Home() {
                         aria-label={item.name}
                         className={cn(
                           'bg-card hover:border-primary relative flex aspect-square items-center justify-center rounded-lg border p-2 transition-colors',
-                          quantity === 0 && 'opacity-40 grayscale'
+                          quantity === 0 &&
+                            (canCraftItem(item.id) ? 'opacity-40' : 'opacity-40 grayscale')
                         )}
                       >
                         <img
