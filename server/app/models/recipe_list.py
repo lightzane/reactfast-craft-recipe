@@ -35,24 +35,28 @@ class RecipeList:
         self.recipes.append(recipe)
         return recipe
 
-    def update(self, recipe_id: str, changes: dict) -> Recipe | None:
-        """Updates an existing recipe by id with the given changes. Returns None if not found."""
-        recipe = self.get_by_id(recipe_id)
-        if recipe is None:
-            return None
+    # UNUSED — no caller anywhere in the app today. Commented out, not
+    # deleted, so it's easy to bring back later.
+    # def update(self, recipe_id: str, changes: dict) -> Recipe | None:
+    #     """Updates an existing recipe by id with the given changes. Returns None if not found."""
+    #     recipe = self.get_by_id(recipe_id)
+    #     if recipe is None:
+    #         return None
+    #
+    #     for key, value in changes.items():
+    #         setattr(recipe, key, value)
+    #     return recipe
 
-        for key, value in changes.items():
-            setattr(recipe, key, value)
-        return recipe
-
-    def delete(self, recipe_id: str) -> bool:
-        """Deletes a recipe by id. Returns True if something was deleted."""
-        recipe = self.get_by_id(recipe_id)
-        if recipe is None:
-            return False
-
-        self.recipes.remove(recipe)
-        return True
+    # UNUSED — no caller anywhere in the app today. Commented out, not
+    # deleted, so it's easy to bring back later.
+    # def delete(self, recipe_id: str) -> bool:
+    #     """Deletes a recipe by id. Returns True if something was deleted."""
+    #     recipe = self.get_by_id(recipe_id)
+    #     if recipe is None:
+    #         return False
+    #
+    #     self.recipes.remove(recipe)
+    #     return True
 
     def clear(self) -> None:
         """Removes every recipe."""

@@ -12,12 +12,14 @@ export const recipeService = {
     return recipeList.getAll();
   },
 
-  async getById(id: string): Promise<Recipe | undefined> {
-    if (apiConfig.isConnected()) {
-      return http.get<Recipe>(`/recipes/${id}`);
-    }
-    return recipeList.getById(id);
-  },
+  // UNUSED — no caller anywhere in the app today. Commented out, not
+  // deleted, so it's easy to bring back later.
+  // async getById(id: string): Promise<Recipe | undefined> {
+  //   if (apiConfig.isConnected()) {
+  //     return http.get<Recipe>(`/recipes/${id}`);
+  //   }
+  //   return recipeList.getById(id);
+  // },
 
   async create(data: {
     ingredients: RecipeIngredient[];
@@ -30,20 +32,24 @@ export const recipeService = {
     return recipeList.create(data);
   },
 
-  async update(id: string, changes: Partial<Omit<Recipe, 'id'>>): Promise<Recipe | undefined> {
-    if (apiConfig.isConnected()) {
-      return http.put<Recipe>(`/recipes/${id}`, changes);
-    }
-    return recipeList.update(id, changes);
-  },
+  // UNUSED — no caller anywhere in the app today. Commented out, not
+  // deleted, so it's easy to bring back later.
+  // async update(id: string, changes: Partial<Omit<Recipe, 'id'>>): Promise<Recipe | undefined> {
+  //   if (apiConfig.isConnected()) {
+  //     return http.put<Recipe>(`/recipes/${id}`, changes);
+  //   }
+  //   return recipeList.update(id, changes);
+  // },
 
-  async delete(id: string): Promise<boolean> {
-    if (apiConfig.isConnected()) {
-      await http.delete<void>(`/recipes/${id}`);
-      return true;
-    }
-    return recipeList.delete(id);
-  },
+  // UNUSED — no caller anywhere in the app today. Commented out, not
+  // deleted, so it's easy to bring back later.
+  // async delete(id: string): Promise<boolean> {
+  //   if (apiConfig.isConnected()) {
+  //     await http.delete<void>(`/recipes/${id}`);
+  //     return true;
+  //   }
+  //   return recipeList.delete(id);
+  // },
 
   /** Crafts a recipe: consumes its ingredients from the inventory, adds its output. Throws on failure. */
   async craft(id: string): Promise<void> {

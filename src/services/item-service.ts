@@ -16,13 +16,6 @@ export const itemService = {
     return itemList.getAll();
   },
 
-  async getById(id: string): Promise<Item | undefined> {
-    if (apiConfig.isConnected()) {
-      return http.get<Item>(`/items/${id}`);
-    }
-    return itemList.getById(id);
-  },
-
   async create(data: { name: string; imageUrl: string; growAmount?: number }): Promise<Item> {
     if (apiConfig.isConnected()) {
       return http.post<Item>('/items', data);
@@ -30,18 +23,31 @@ export const itemService = {
     return itemList.create(data);
   },
 
-  async update(id: string, changes: Partial<Omit<Item, 'id'>>): Promise<Item | undefined> {
-    if (apiConfig.isConnected()) {
-      return http.put<Item>(`/items/${id}`, changes);
-    }
-    return itemList.update(id, changes);
-  },
+  // UNUSED — no caller anywhere in the app today. Commented out, not
+  // deleted, so it's easy to bring back later.
+  // async getById(id: string): Promise<Item | undefined> {
+  //   if (apiConfig.isConnected()) {
+  //     return http.get<Item>(`/items/${id}`);
+  //   }
+  //   return itemList.getById(id);
+  // },
 
-  async delete(id: string): Promise<boolean> {
-    if (apiConfig.isConnected()) {
-      await http.delete<void>(`/items/${id}`);
-      return true;
-    }
-    return itemList.delete(id);
-  },
+  // UNUSED — no caller anywhere in the app today. Commented out, not
+  // deleted, so it's easy to bring back later.
+  // async update(id: string, changes: Partial<Omit<Item, 'id'>>): Promise<Item | undefined> {
+  //   if (apiConfig.isConnected()) {
+  //     return http.put<Item>(`/items/${id}`, changes);
+  //   }
+  //   return itemList.update(id, changes);
+  // },
+
+  // UNUSED — no caller anywhere in the app today. Commented out, not
+  // deleted, so it's easy to bring back later.
+  // async delete(id: string): Promise<boolean> {
+  //   if (apiConfig.isConnected()) {
+  //     await http.delete<void>(`/items/${id}`);
+  //     return true;
+  //   }
+  //   return itemList.delete(id);
+  // },
 };

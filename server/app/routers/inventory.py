@@ -22,9 +22,11 @@ def get_capacity():
     return inventory.max_capacity
 
 
-@router.get("/{item_id}", response_model=InventoryEntry | None)
-def get_inventory_entry(item_id: str):
-    return next((e for e in inventory.entries if e.item_id == item_id), None)
+# UNUSED — no caller anywhere in the app today. Commented out, not
+# deleted, so it's easy to bring back later.
+# @router.get("/{item_id}", response_model=InventoryEntry | None)
+# def get_inventory_entry(item_id: str):
+#     return next((e for e in inventory.entries if e.item_id == item_id), None)
 
 
 @router.post("/{item_id}/grow")

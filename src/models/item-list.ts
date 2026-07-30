@@ -16,11 +16,6 @@ export class ItemList {
     return this.items;
   }
 
-  /** Returns one item by id, or undefined if not found. */
-  getById(id: string): Item | undefined {
-    return this.items.find((i) => i.id === id);
-  }
-
   /** Creates a new item (id is auto-generated inside the Item constructor) and adds it to the list. */
   create(data: { name: string; imageUrl: string; growAmount?: number }): Item {
     const item = new Item(data);
@@ -28,33 +23,44 @@ export class ItemList {
     return item;
   }
 
-  /**
-   * Updates an existing item by id with the given changes.
-   * Returns the updated item, or undefined if no item with that id exists.
-   */
-  update(id: string, changes: Partial<Omit<Item, 'id'>>): Item | undefined {
-    const item = this.getById(id);
-    if (!item) {
-      return undefined;
-    }
+  // UNUSED — no caller anywhere in the app today. Commented out, not
+  // deleted, so it's easy to bring back later.
+  // /** Returns one item by id, or undefined if not found. */
+  // getById(id: string): Item | undefined {
+  //   return this.items.find((i) => i.id === id);
+  // }
 
-    Object.assign(item, changes);
-    return item;
-  }
+  // UNUSED — no caller anywhere in the app today. Commented out, not
+  // deleted, so it's easy to bring back later.
+  // /**
+  //  * Updates an existing item by id with the given changes.
+  //  * Returns the updated item, or undefined if no item with that id exists.
+  //  */
+  // update(id: string, changes: Partial<Omit<Item, 'id'>>): Item | undefined {
+  //   const item = this.getById(id);
+  //   if (!item) {
+  //     return undefined;
+  //   }
+  //
+  //   Object.assign(item, changes);
+  //   return item;
+  // }
 
-  /**
-   * Deletes an item by id.
-   * Returns true if something was deleted, false if no item with that id existed.
-   */
-  delete(id: string): boolean {
-    const index = this.items.findIndex((i) => i.id === id);
-    if (index === -1) {
-      return false;
-    }
-
-    this.items.splice(index, 1);
-    return true;
-  }
+  // UNUSED — no caller anywhere in the app today. Commented out, not
+  // deleted, so it's easy to bring back later.
+  // /**
+  //  * Deletes an item by id.
+  //  * Returns true if something was deleted, false if no item with that id existed.
+  //  */
+  // delete(id: string): boolean {
+  //   const index = this.items.findIndex((i) => i.id === id);
+  //   if (index === -1) {
+  //     return false;
+  //   }
+  //
+  //   this.items.splice(index, 1);
+  //   return true;
+  // }
 
   /** Removes every item. */
   clear(): void {

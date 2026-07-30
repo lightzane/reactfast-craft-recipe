@@ -34,33 +34,37 @@ export class RecipeList {
     return recipe;
   }
 
-  /**
-   * Updates an existing recipe by id with the given changes.
-   * Returns the updated recipe, or undefined if no recipe with that id exists.
-   */
-  update(id: string, changes: Partial<Omit<Recipe, 'id'>>): Recipe | undefined {
-    const recipe = this.getById(id);
-    if (!recipe) {
-      return undefined;
-    }
+  // UNUSED — no caller anywhere in the app today. Commented out, not
+  // deleted, so it's easy to bring back later.
+  // /**
+  //  * Updates an existing recipe by id with the given changes.
+  //  * Returns the updated recipe, or undefined if no recipe with that id exists.
+  //  */
+  // update(id: string, changes: Partial<Omit<Recipe, 'id'>>): Recipe | undefined {
+  //   const recipe = this.getById(id);
+  //   if (!recipe) {
+  //     return undefined;
+  //   }
+  //
+  //   Object.assign(recipe, changes);
+  //   return recipe;
+  // }
 
-    Object.assign(recipe, changes);
-    return recipe;
-  }
-
-  /**
-   * Deletes a recipe by id.
-   * Returns true if something was deleted, false if no recipe with that id existed.
-   */
-  delete(id: string): boolean {
-    const index = this.recipes.findIndex((r) => r.id === id);
-    if (index === -1) {
-      return false;
-    }
-
-    this.recipes.splice(index, 1);
-    return true;
-  }
+  // UNUSED — no caller anywhere in the app today. Commented out, not
+  // deleted, so it's easy to bring back later.
+  // /**
+  //  * Deletes a recipe by id.
+  //  * Returns true if something was deleted, false if no recipe with that id existed.
+  //  */
+  // delete(id: string): boolean {
+  //   const index = this.recipes.findIndex((r) => r.id === id);
+  //   if (index === -1) {
+  //     return false;
+  //   }
+  //
+  //   this.recipes.splice(index, 1);
+  //   return true;
+  // }
 
   /** Removes every recipe. */
   clear(): void {

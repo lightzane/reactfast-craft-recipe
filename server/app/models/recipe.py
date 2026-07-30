@@ -46,7 +46,9 @@ class Recipe(CamelModel):
         current total — otherwise a craft that nets out fine could be rejected.
         """
         ingredient_total = sum(i.quantity_required for i in self.ingredients)
-        net_total = inventory.get_total_quantity() - ingredient_total + self.output_quantity
+        net_total = (
+            inventory.get_total_quantity() - ingredient_total + self.output_quantity
+        )
         return net_total <= inventory.max_capacity
 
     def _apply_craft(self, inventory: Inventory) -> None:
@@ -77,7 +79,10 @@ class Recipe(CamelModel):
         craft()'s own rules.
         """
         scratch = Inventory(
-            [InventoryEntry(item_id=e.item_id, quantity=e.quantity) for e in inventory.entries],
+            [
+                InventoryEntry(item_id=e.item_id, quantity=e.quantity)
+                for e in inventory.entries
+            ],
             inventory.max_capacity,
         )
 

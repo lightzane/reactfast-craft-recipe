@@ -10,13 +10,15 @@ export const inventoryService = {
     return inventory.entries;
   },
 
-  async getQuantity(itemId: string): Promise<number> {
-    if (apiConfig.isConnected()) {
-      const entry = await http.get<InventoryEntry | null>(`/inventory/${itemId}`);
-      return entry ? entry.quantity : 0;
-    }
-    return inventory.getQuantity(itemId);
-  },
+  // UNUSED — no caller anywhere in the app today. Commented out, not
+  // deleted, so it's easy to bring back later.
+  // async getQuantity(itemId: string): Promise<number> {
+  //   if (apiConfig.isConnected()) {
+  //     const entry = await http.get<InventoryEntry | null>(`/inventory/${itemId}`);
+  //     return entry ? entry.quantity : 0;
+  //   }
+  //   return inventory.getQuantity(itemId);
+  // },
 
   /** Grows an item's quantity. Throws if the inventory doesn't have room for it. */
   async grow(itemId: string, amount: number): Promise<void> {

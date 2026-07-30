@@ -14,10 +14,12 @@ class CreateRecipeRequest(CamelModel):
     output_quantity: int
 
 
-class UpdateRecipeRequest(CamelModel):
-    ingredients: list[RecipeIngredient] | None = None
-    output_item_id: str | None = None
-    output_quantity: int | None = None
+# UNUSED — only needed by the commented-out update_recipe route below.
+# Commented out, not deleted, so it's easy to bring back with it.
+# class UpdateRecipeRequest(CamelModel):
+#     ingredients: list[RecipeIngredient] | None = None
+#     output_item_id: str | None = None
+#     output_quantity: int | None = None
 
 
 class CraftabilityResponse(CamelModel):
@@ -37,9 +39,11 @@ def get_recipes():
     return recipe_list.get_all()
 
 
-@router.get("/{recipe_id}", response_model=Recipe)
-def get_recipe(recipe_id: str):
-    return _get_recipe_or_404(recipe_id)
+# UNUSED — no caller anywhere in the app today. Commented out, not
+# deleted, so it's easy to bring back later.
+# @router.get("/{recipe_id}", response_model=Recipe)
+# def get_recipe(recipe_id: str):
+#     return _get_recipe_or_404(recipe_id)
 
 
 @router.post("", response_model=Recipe)
@@ -51,20 +55,24 @@ def create_recipe(body: CreateRecipeRequest):
     )
 
 
-@router.put("/{recipe_id}", response_model=Recipe)
-def update_recipe(recipe_id: str, body: UpdateRecipeRequest):
-    changes = body.model_dump(exclude_unset=True)
-    recipe = recipe_list.update(recipe_id, changes)
-    if recipe is None:
-        raise HTTPException(status_code=404, detail="Recipe not found.")
-    return recipe
+# UNUSED — no caller anywhere in the app today. Commented out, not
+# deleted, so it's easy to bring back later.
+# @router.put("/{recipe_id}", response_model=Recipe)
+# def update_recipe(recipe_id: str, body: UpdateRecipeRequest):
+#     changes = body.model_dump(exclude_unset=True)
+#     recipe = recipe_list.update(recipe_id, changes)
+#     if recipe is None:
+#         raise HTTPException(status_code=404, detail="Recipe not found.")
+#     return recipe
 
 
-@router.delete("/{recipe_id}")
-def delete_recipe(recipe_id: str):
-    deleted = recipe_list.delete(recipe_id)
-    if not deleted:
-        raise HTTPException(status_code=404, detail="Recipe not found.")
+# UNUSED — no caller anywhere in the app today. Commented out, not
+# deleted, so it's easy to bring back later.
+# @router.delete("/{recipe_id}")
+# def delete_recipe(recipe_id: str):
+#     deleted = recipe_list.delete(recipe_id)
+#     if not deleted:
+#         raise HTTPException(status_code=404, detail="Recipe not found.")
 
 
 @router.post("/{recipe_id}/craft")
