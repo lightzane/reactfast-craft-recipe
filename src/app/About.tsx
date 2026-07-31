@@ -34,6 +34,18 @@ export default function About() {
           backend can work together — the same inventory, the same recipes, running either fully in
           the browser or talking to a real server.
         </p>
+        <p className="text-muted-foreground">
+          Want to build that backend yourself, from scratch? Follow the{' '}
+          <a
+            href="https://github.com/lightzane/reactfast-craft-recipe/blob/main/server/zero-to-hero.md"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary dark:text-sidebar-primary underline-offset-4 hover:underline"
+          >
+            Zero to Hero
+          </a>{' '}
+          guide.
+        </p>
       </div>
 
       <div className="mt-6 flex max-w-prose flex-col gap-3 border-t pt-4">
