@@ -76,6 +76,14 @@ erDiagram
     }
 ```
 
+`RECIPE` points at `ITEM` via `output_item_id` instead of `Recipe` simply
+_being_ an `Item` — that's deliberate, not redundant. It's what lets two
+different recipes (different ingredients, different craft) converge on the
+same stackable item in inventory. Without it, each recipe's output would be
+its own non-interchangeable item, which breaks inventory stacking and any
+other recipe/task that references "that item" regardless of which recipe
+produced it.
+
 ## Getting Started
 
 ### Frontend
