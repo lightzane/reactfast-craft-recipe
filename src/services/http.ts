@@ -1,3 +1,4 @@
+import { toCamelCase, toSnakeCase } from '@/lib/case';
 import { apiConfig } from '@/services/api-config';
 
 /**
@@ -28,7 +29,9 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     throw new Error(extractErrorMessage(text) ?? `Request failed: ${res.status} ${res.statusText}`);
   }
 
-  return text ? (JSON.parse(text) as T) : (undefined as T);
+  if (!text) return undefined as T;
+  const parsed = JSON.parse(text);
+  return (apiConfig.getAutoCamelCase() ? toCamelCase(parsed) : parsed) as T;
 }
 
 /** Pulls a human-readable message out of an error response body, if there is one. */
@@ -45,9 +48,14 @@ function extractErrorMessage(text: string): string | undefined {
   return undefined;
 }
 
+/** Converts an outgoing body to snake_case first, unless Auto camelCase is turned off. */
+function toBody(data: unknown): string {
+  return JSON.stringify(apiConfig.getAutoCamelCase() ? toSnakeCase(data) : data);
+}
+
 export const http = {
   get: <T>(path: string) => request<T>(path),
-  post: <T>(path: string, body: unknown) => request<T>(path, { method: 'POST', body: JSON.stringify(body) }),
-  put: <T>(path: string, body: unknown) => request<T>(path, { method: 'PUT', body: JSON.stringify(body) }),
+  post: <T>(path: string, body: unknown) => request<T>(path, { method: 'POST', body: toBody(body) }),
+  put: <T>(path: string, body: unknown) => request<T>(path, { method: 'PUT', body: toBody(body) }),
   delete: <T>(path: string) => request<T>(path, { method: 'DELETE' }),
 };

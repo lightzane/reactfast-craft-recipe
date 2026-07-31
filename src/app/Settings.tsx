@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
 import { clearLocalData, seedData } from '@/data/seed';
 import { ROUTE_NAMES } from '@/router/constants';
 import { apiConfig } from '@/services/api-config';
@@ -17,6 +18,7 @@ export default function Settings() {
   const [connected, setConnected] = useState(apiConfig.isConnected());
   const [connecting, setConnecting] = useState(false);
   const [connectError, setConnectError] = useState<string | null>(null);
+  const [autoCamelCase, setAutoCamelCase] = useState(apiConfig.getAutoCamelCase());
 
   async function handleConnect() {
     const trimmedUrl = url.trim();
@@ -99,6 +101,34 @@ export default function Settings() {
           )}
         </CardContent>
       </Card>
+
+      {connected && (
+        <Card className="mt-4">
+          <CardHeader>
+            <CardTitle>Auto camelCase</CardTitle>
+            <CardDescription>
+              {autoCamelCase
+                ? 'Frontend converts camelCase ↔ snake_case automatically. Your FastAPI backend can use plain field names.'
+                : "No conversion. Your backend's raw snake_case reaches the frontend as-is — some features may break."}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-center gap-3">
+              <Switch
+                id="auto-camel-case"
+                checked={autoCamelCase}
+                onCheckedChange={(checked) => {
+                  apiConfig.setAutoCamelCase(checked);
+                  setAutoCamelCase(checked);
+                }}
+              />
+              <label htmlFor="auto-camel-case" className="text-sm">
+                {autoCamelCase ? 'On' : 'Off'}
+              </label>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       <Card className="mt-4">
         <CardHeader>

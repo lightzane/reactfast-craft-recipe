@@ -1,4 +1,5 @@
 const STORAGE_KEY = 'apiBaseUrl';
+const AUTO_CAMEL_CASE_KEY = 'autoCamelCase';
 
 /**
  * ApiConfig holds the FastAPI server URL, if the user has connected one.
@@ -25,6 +26,20 @@ export class ApiConfig {
   /** True if a FastAPI backend is configured and should be used instead of local models. */
   isConnected(): boolean {
     return this.getBaseUrl() !== null;
+  }
+
+  /**
+   * Whether the frontend should auto-convert casing (camelCase <-> snake_case)
+   * on every request/response. Defaults to true when never explicitly set —
+   * only an explicit "false" write turns it off.
+   */
+  getAutoCamelCase(): boolean {
+    return localStorage.getItem(AUTO_CAMEL_CASE_KEY) !== 'false';
+  }
+
+  /** Saves whether auto case-conversion is enabled. */
+  setAutoCamelCase(enabled: boolean): void {
+    localStorage.setItem(AUTO_CAMEL_CASE_KEY, String(enabled));
   }
 }
 
