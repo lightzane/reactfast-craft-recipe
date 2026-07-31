@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { AddRecipeDialog } from '@/components/add-recipe-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorDialog } from '@/components/error-dialog';
+import { SuccessDialog } from '@/components/success-dialog';
 import {
   Dialog,
   DialogContent,
@@ -25,6 +26,7 @@ export default function Recipes() {
   const [selectedRecipeId, setSelectedRecipeId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   async function loadData() {
     setLoading(true);
@@ -47,6 +49,15 @@ export default function Recipes() {
     loadData();
   }, []);
 
+  function handleCreated({ name, isRawMaterial }: { name: string; isRawMaterial: boolean }) {
+    loadData();
+    setSuccessMessage(
+      isRawMaterial
+        ? `"${name}" was added as a raw material — you'll find it on the Home page.`
+        : `"${name}" was added as a recipe.`
+    );
+  }
+
   /** A Recipe has no name/image of its own — both belong to the item it produces. */
   function getOutputItem(recipe: Recipe): Item | undefined {
     return items.find((item) => item.id === recipe.outputItemId);
@@ -67,10 +78,11 @@ export default function Recipes() {
         />
         {items.length > 0 && (
           <div className="mt-3 flex justify-center">
-            <AddRecipeDialog items={items} onCreated={loadData} />
+            <AddRecipeDialog items={items} onCreated={handleCreated} />
           </div>
         )}
         <ErrorDialog message={errorMessage} onClose={() => setErrorMessage(null)} />
+        <SuccessDialog message={successMessage} onClose={() => setSuccessMessage(null)} />
       </div>
     );
   }
@@ -92,7 +104,7 @@ export default function Recipes() {
           onChange={(e) => setSearch(e.target.value)}
           className="flex-1"
         />
-        <AddRecipeDialog items={items} onCreated={loadData} />
+        <AddRecipeDialog items={items} onCreated={handleCreated} />
       </div>
       {filteredRecipes.length === 0 ? (
         <p className="text-muted-foreground text-sm">No recipes match “{search}”.</p>
@@ -174,6 +186,7 @@ export default function Recipes() {
       </Dialog>
 
       <ErrorDialog message={errorMessage} onClose={() => setErrorMessage(null)} />
+      <SuccessDialog message={successMessage} onClose={() => setSuccessMessage(null)} />
     </div>
   );
 }

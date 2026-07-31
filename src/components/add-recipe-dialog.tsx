@@ -28,7 +28,7 @@ type IngredientRow = { itemId: string; quantity: number };
 
 type AddRecipeDialogProps = {
   items: Item[];
-  onCreated: () => void;
+  onCreated: (result: { name: string; isRawMaterial: boolean }) => void;
 };
 
 const EMPTY_ROW: IngredientRow = { itemId: '', quantity: 1 };
@@ -127,7 +127,7 @@ export function AddRecipeDialog({ items, onCreated }: AddRecipeDialogProps) {
       }
 
       handleOpenChange(false);
-      onCreated();
+      onCreated({ name: name.trim(), isRawMaterial });
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Failed to create.');
     } finally {
