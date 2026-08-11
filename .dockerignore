@@ -1,60 +1,72 @@
 # Dependencies (installed inside Docker, never copied) — this project uses
+
 # pnpm only (see pnpm-lock.yaml).
+
 node_modules/
 .pnpm-store/
-pnpm-debug.log*
+pnpm-debug.log\*
 
 # Vite build output (regenerated during `pnpm build`)
+
 dist/
 
 # Local development and editor files
+
 .git/
 .gitignore
 .gitattributes
 .vscode/
 .idea/
-*.swp
-*.swo
-*~
-*.log
+_.swp
+_.swo
+_~
+_.log
 
 # Environment variables (only commit template files)
+
 .env
-.env*.local
+.env\*.local
 
 # Docker configuration files (not needed inside build context)
+
 Dockerfile*
 .dockerignore
 compose.yaml
 compose.yml
 docker-compose*.yaml
-docker-compose*.yml
+docker-compose\*.yml
 
 # Documentation
-*.md
+
+\*.md
 docs/
 
 # CI/CD configuration files
+
 .github/
 
 # Cache and temporary data
+
 .cache/
 .tmp/
 .temp/
 
 # TypeScript build metadata (tsc -b, per package.json's build script)
-*.tsbuildinfo
+
+\*.tsbuildinfo
 
 # Sensitive files / misc editor config
-*.pem
+
+_.pem
 .editorconfig
-*.iml
-*.ipr
-*.iws
+_.iml
+_.ipr
+_.iws
 
 # OS-specific junk
-.DS_Store
-._*
+
+.DS*Store
+.*\*
 .Spotlight-V100
 .Trashes
 ehthumbs.db
@@ -62,4 +74,11 @@ Thumbs.db
 Desktop.ini
 
 # Agent/assistant tool metadata (not app code, shouldn't ship in the image)
+
 .claude/
+
+# mypy
+
+.mypy_cache/
+.dmypy.json
+dmypy.json

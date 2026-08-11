@@ -22,5 +22,10 @@ pyproject.toml
 .idea
 .DS_Store
 
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
 # Docs — not needed inside the image
 README.md
