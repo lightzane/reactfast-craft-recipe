@@ -13,7 +13,7 @@ python3.14 --version
 ```
 
 ```bash
-uv init
+uv init --no-package
 uv add "fastapi[standard-no-fastapi-cloud-cli]"
 ```
 

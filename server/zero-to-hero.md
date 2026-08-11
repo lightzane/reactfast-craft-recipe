@@ -44,7 +44,7 @@ uv python install 3.14
 
 ```bash
 mkdir my-server && cd my-server
-uv init
+uv init --no-package
 uv add "fastapi[standard]"
 ```
 
@@ -53,6 +53,14 @@ uv add "fastapi[standard]"
 `uv init` creates a minimal Python project. `uv add` installs FastAPI itself,
 plus everything FastAPI needs to actually run a server (that's what
 `standard` pulls in).
+
+> 💡 **Why `--no-package`?** By default, `uv init` sets your project up to be
+> built and distributed as an installable Python package — a `src/`
+> layout, plus `[build-system]`/`[project.scripts]` in `pyproject.toml`.
+> None of that applies here: we're running a server, not publishing a
+> package, and that build step actively gets in the way once we start
+> deleting/moving files. `--no-package` skips all of it and gives you a
+> plain `main.py` at the project root instead.
 
 `uv init` also drops a placeholder `main.py` in your project root, with a
 throwaway `print("Hello from my-server!")` — that's not ours, delete it:
