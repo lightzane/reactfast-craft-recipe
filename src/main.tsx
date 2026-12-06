@@ -2,7 +2,7 @@ import './globals.css';
 
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { HashRouter, Route, Routes } from 'react-router';
+import { BrowserRouter, Route, Routes } from 'react-router';
 
 import About from '@/app/About';
 import Home from '@/app/Home';
@@ -14,7 +14,7 @@ import { ROUTE_NAMES } from '@/router/constants';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <HashRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <Routes>
         <Route path="/" element={<App />}>
           <Route index element={<Home />}></Route>
@@ -24,6 +24,6 @@ createRoot(document.getElementById('root')!).render(
           <Route path={ROUTE_NAMES.settings} element={<Settings />}></Route>
         </Route>
       </Routes>
-    </HashRouter>
+    </BrowserRouter>
   </StrictMode>
 );
