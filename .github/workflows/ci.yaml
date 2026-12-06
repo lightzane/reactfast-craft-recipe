@@ -43,6 +43,16 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Build
         run: pnpm build
+
+      # WHY THIS EXISTS:
+      # GitHub Pages is a static file server and does not natively support SPA routing.
+      # When a user refreshes or directly visits a sub-route (e.g., /about), GitHub looks
+      # for a physical file at that path, fails, and serves 404.html.
+      # Duplicating index.html as 404.html forces GitHub to load our React app on any
+      # unknown path, allowing React Router to read the URL and render the right page.
+      - name: Create SPA 404 fallback
+        run: cp dist/index.html dist/404.html
+
       # Pages runs Jekyll processing by default, which can mangle a plain
       # static build — this opts out.
       - name: Disable Jekyll processing
